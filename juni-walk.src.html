@@ -113,55 +113,100 @@
 </div>
 
 <style>
-  .summary { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px;
-    padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    background: rgba(24,12,20,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow-y: auto; }
+  .summary { position: fixed; inset: 0; z-index: 40; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: rgba(18,10,20,.84); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    padding: calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
   .summary[hidden] { display: none; }
-  .sum { width: min(520px, 100%); background: var(--choc); border: 4px solid var(--gold); box-shadow: 0 0 0 3px rgba(255,211,77,.2), 6px 6px 0 rgba(0,0,0,.35);
-    padding: 20px 18px 18px; display: grid; gap: 14px; animation: sumIn .4s steps(5); }
-  @keyframes sumIn { from { transform: translateY(24px) scale(.94); opacity: 0; } }
-  .sum header { text-align: center; display: grid; gap: 6px; justify-items: center; }
-  .sum small { font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .35em; color: var(--pink-soft); }
-  .sum .hero { display: flex; align-items: flex-end; gap: 6px; height: 102px; }
-  .sum .sit { width: 120px; height: 102px; image-rendering: pixelated; background: url("{{SIT}}") 0 0 / 240px 102px no-repeat; animation: sitwag .46s steps(1) infinite; }
-  @keyframes sitwag { 50% { background-position: -120px 0; } }
-  .sum .hero canvas { width: 40px; height: 40px; image-rendering: pixelated; margin-bottom: 4px; animation: sumhop 1s steps(2) infinite; }
-  @keyframes sumhop { 50% { transform: translateY(-5px); } }
-  .sum h2 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: clamp(20px, 6vw, 28px); letter-spacing: .06em; color: #fff;
+  .sum { width: min(460px, 100%); margin: 0 auto; display: grid; gap: 22px; animation: sumIn .4s steps(5); }
+  @keyframes sumIn { from { transform: translateY(18px); opacity: 0; } }
+  .sum .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .sum .logo { font-family: "Silkscreen", monospace; font-weight: 700; font-size: 22px; color: #fff; letter-spacing: .04em;
     text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
-  .sum .big { font-family: "Silkscreen", monospace; font-size: 52px; line-height: 1; color: var(--gold); }
-  .sum .big span { font-size: 18px; color: var(--pink-soft); margin-left: 6px; }
-  .sum .dist { color: var(--mint); letter-spacing: .12em; font-size: 20px; }
-  .sum ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-  .sum li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 24px 46px; align-items: center; gap: 8px;
-    background: rgba(58,30,44,.7); padding: 7px 10px; border-left: 3px solid rgba(255,182,214,.35); }
-  .sum li .n { font-family: "Silkscreen", monospace; font-size: 12px; color: var(--pink-soft); }
-  .sum li b { display: block; font-family: "Silkscreen", monospace; font-weight: 400; font-size: 11px; letter-spacing: .06em; color: rgba(255,244,230,.7);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sum li i { display: block; font-style: normal; font-size: 20px; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sum li i.miss { color: rgba(255,244,230,.45); }
-  .sum li .ic canvas { width: 20px; height: 20px; image-rendering: pixelated; display: block; }
-  .sum li em { font-family: "Silkscreen", monospace; font-style: normal; font-size: 15px; text-align: right; color: var(--mint); }
-  .sum li em.gold { color: var(--gold); }
-  .sum pre { margin: 0; font-family: "VT323", monospace; font-size: 20px; line-height: 1.25; text-align: center; white-space: pre-wrap;
-    background: rgba(24,12,20,.8); border: 2px dashed rgba(255,182,214,.35); padding: 10px; user-select: all; }
-  .sum .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .sum .btns button { font-size: 14px; }
-  .sum .btns #sumAgain { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .sum .done { font-family: "Silkscreen", monospace; font-size: 10px; letter-spacing: .3em; color: var(--pink-soft); }
+  .sum .score { display: flex; align-items: flex-end; gap: 12px; }
+  .sum .score b { font-family: "Silkscreen", monospace; font-weight: 400; font-size: 72px; line-height: .85; color: #fff; }
+  .sum .score span { font-family: "Silkscreen", monospace; font-size: 13px; color: var(--mint); padding-bottom: 6px; }
+  .sum .score .sit { margin-left: auto; width: 80px; height: 68px; image-rendering: pixelated;
+    background: url("{{SIT}}") 0 0 / 160px 68px no-repeat; animation: sitwag .46s steps(1) infinite; }
+  @keyframes sitwag { 50% { background-position: -80px 0; } }
+  .sum h3 { font-family: "Silkscreen", monospace; font-weight: 400; font-size: 11px; letter-spacing: .28em; color: var(--mint);
+    border-bottom: 1px dashed rgba(79,209,217,.35); padding-bottom: 6px; margin: 0 0 10px; }
+  .sum h3 span { color: rgba(255,244,230,.45); margin-left: 8px; letter-spacing: .15em; }
+  /* score range, split into the five rank bands */
+  .range { position: relative; padding-top: 26px; }
+  .range .bands { display: flex; height: 16px; }
+  .range .bands i { height: 100%; opacity: .5; }
+  .range .bands i.me { opacity: 1; }
+  .range .you { position: absolute; top: 0; bottom: 14px; width: 2px; background: var(--pink); transform: translateX(-1px); }
+  .range .you::before { content: "YOU"; position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-family: "Silkscreen", monospace;
+    font-size: 10px; color: var(--pink); letter-spacing: .1em; }
+  .range .ticks { display: flex; justify-content: space-between; font-size: 15px; color: rgba(255,244,230,.45); margin-top: 3px; }
+  .range p { font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .12em; color: var(--mint); margin-top: 8px; }
+  /* journey log: farther = rarer */
+  .log { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .log li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 42px; gap: 4px 8px; align-items: center; }
+  .log .n { font-family: "Silkscreen", monospace; font-size: 11px; color: rgba(255,244,230,.45); grid-row: span 2; }
+  .log .lab { min-width: 0; display: flex; flex-direction: column-reverse; gap: 1px; }
+  .log .lab b { font-weight: 400; font-size: 20px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .lab small { font-family: "Silkscreen", monospace; font-size: 9px; letter-spacing: .1em; color: rgba(255,244,230,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .lab b.miss { color: rgba(255,244,230,.4); }
+  .log em { font-family: "Silkscreen", monospace; font-style: normal; font-size: 13px; text-align: right; color: var(--mint); grid-row: span 2; }
+  .log em.gold { color: var(--gold); }
+  .log .trk { position: relative; height: 14px; }
+  .log .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted rgba(255,244,230,.18); }
+  .log .trail { position: absolute; left: 0; top: 50%; height: 2px; transform: translateY(-50%); background: repeating-linear-gradient(90deg, var(--pink) 0 4px, transparent 4px 7px); }
+  .log .trk canvas { position: absolute; top: 50%; width: 14px; height: 14px; image-rendering: pixelated; transform: translate(-50%, -50%); }
+  .log .trk .paw { position: absolute; left: 0; top: 50%; transform: translate(-30%, -50%); width: 6px; height: 6px; background: rgba(255,244,230,.5); }
+  .log li.lrow { cursor: pointer; padding: 8px 6px; margin: 0 -6px; border-bottom: 1px solid rgba(255,244,230,.08); }
+  .log li.lrow:hover, .log li.lrow.open { background: rgba(255,111,174,.08); }
+  .log li.lrow .chev { font-family: "Silkscreen", monospace; font-size: 11px; color: rgba(255,244,230,.4); }
+  .log li.lrow.open .chev { color: var(--pink); }
+  .catch { grid-column: 1 / -1; display: grid; gap: 8px; padding: 8px 0 4px; cursor: default; }
+  .catch .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .catch .chips button { min-height: 32px; padding: 4px 8px; font-size: 10px; letter-spacing: .06em; border-width: 2px; border-color: rgba(255,244,230,.2); background: rgba(24,12,20,.7); }
+  .catch .chips button b { font-weight: 400; color: rgba(255,244,230,.55); margin-left: 4px; }
+  .catch .chips button.on { border-color: #fff; }
+  .catch input { font-size: 18px; padding: 7px 10px; border-width: 2px; }
+  .catch ul { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; border: 2px solid rgba(255,244,230,.1); background: rgba(24,12,20,.6); }
+  .catch ul li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid rgba(255,244,230,.05); font-size: 19px; color: #fff; }
+  .catch ul li.mine { background: rgba(255,211,77,.12); }
+  .catch ul li canvas { width: 14px; height: 14px; image-rendering: pixelated; }
+  .catch ul li span:last-child { font-family: "Silkscreen", monospace; font-size: 11px; }
+  .catch .foot { display: flex; justify-content: space-between; font-size: 15px; color: rgba(255,244,230,.45); }
+  /* rank legend */
+  .ranks { list-style: none; padding: 0; margin: 0; }
+  .ranks li { display: grid; grid-template-columns: 22px 74px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 4px;
+    border-bottom: 1px solid rgba(255,244,230,.08); color: rgba(255,244,230,.55); font-size: 18px; }
+  .ranks li canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+  .ranks li span { font-family: "Silkscreen", monospace; font-size: 11px; }
+  .ranks li.me { color: #fff; background: rgba(255,111,174,.12); }
+  .ranks li.me b { color: var(--gold); }
+  .ranks b { font-weight: 400; }
+  .sum pre { margin: 0; font-family: "VT323", monospace; font-size: 19px; line-height: 1.25; white-space: pre-wrap; color: rgba(255,244,230,.8);
+    border-left: 3px solid rgba(255,182,214,.4); padding: 4px 0 4px 12px; }
+  .sum .act { display: grid; gap: 10px; }
+  .sum .act button { min-height: 54px; font-size: 15px; letter-spacing: .2em; }
+  #sumCopy { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 0 18px rgba(255,111,174,.45); }
+  #sumAgain { background: var(--mint); border-color: var(--mint); color: var(--choc); box-shadow: 0 0 18px rgba(79,209,217,.4); }
   body.summarized .q { opacity: 0; pointer-events: none; }
 </style>
 <div class="summary" id="summary" hidden role="dialog" aria-label="Journey complete">
   <div class="sum">
-    <header>
-      <small>JUNI'S JOURNEY · COMPLETE</small>
-      <div class="hero"><div class="sit"></div><span id="sumRankIcon"></span></div>
-      <h2 id="sumRank"></h2>
-      <div class="big"><b id="sumScore">0</b><span id="sumMax"></span></div>
-      <div class="dist" id="sumDist"></div>
-    </header>
-    <ol id="sumList"></ol>
+    <div class="top"><span class="logo">JUNILAND</span><span class="done" id="sumDone">JOURNEY COMPLETE</span></div>
+    <div class="score"><b id="sumScore">0</b><span id="sumDist"></span><div class="sit"></div></div>
+    <section>
+      <div class="range" id="sumRange"></div>
+    </section>
+    <section>
+      <h3>THE FETCH<span>TAP A ROUND FOR EVERY ANSWER</span></h3>
+      <ol class="log" id="sumList"></ol>
+    </section>
+    <section>
+      <h3>THE LEASH</h3>
+      <ul class="ranks" id="sumRanks"></ul>
+    </section>
     <pre id="sumShare"></pre>
-    <div class="btns"><button id="sumCopy">COPY RESULTS</button><button id="sumAgain">PLAY AGAIN</button></div>
+    <div class="act"><button id="sumCopy">COPY RESULT</button><button id="sumAgain">KEEP FETCHING ∞</button></div>
   </div>
 </div>
 
@@ -568,34 +613,102 @@ async function play(tier, info = {}) {
   if (!MOBILE) document.body.classList.remove("running");
 }
 
-/* ---------- the end-of-journey scorecard (Krillion's summary screen, Juniland version) ---------- */
+/* ---------- the end-of-journey scorecard (Krillion's results screen, Juniland version) ---------- */
 const EMOJI = ["⬛", "🟤", "🎾", "🍦", "🦴", "🏆"];
+const RANK_COLORS = { kibble: "#b07a43", ball: "#d8f04a", cup: "#ff8cc0", dig: "#f3e6d4", gold: "#ffd34d" };
+const RANK_LINES = { kibble: "Kibble. Still at the food bowl.", ball: "Tennis ball. Fetching with the pack.",
+  cup: "Pup cup. A treat-worthy run. Nice.", dig: "Buried bone. Dug up the deep cuts.", gold: "One in a Junillion. Golden bone. Absurd." };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// every answer for one question: tier chips, search, rarest first
+function catchPanel(qi) {
+  const all = [...QUESTIONS[qi].answers].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const mine = game.results[qi]?.answer;
+  const box = document.createElement("div"); box.className = "catch";
+  const counts = [0, 0, 0, 0, 0, 0]; all.forEach(a => counts[a[1]]++);
+  let tier = 0, term = "";
+  const chips = document.createElement("div"); chips.className = "chips";
+  const chip = (t, label, n) => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t;
+    b.innerHTML = `${esc(label)}<b>${n}</b>`; if (t) b.style.color = RANK_COLORS[TIERS[t].icon === "dig" ? "dig" : TIERS[t].icon] || "#fff"; return b; };
+  chips.appendChild(chip(0, "ALL", all.length));
+  [5, 4, 3, 2, 1].forEach(t => counts[t] && chips.appendChild(chip(t, TIERS[t].title || TIERS[t].name, counts[t])));
+  const input = document.createElement("input"); input.type = "search"; input.placeholder = "search all answers…"; input.autocomplete = "off";
+  const ul = document.createElement("ul"); const foot = document.createElement("div"); foot.className = "foot";
+  const draw = () => {
+    chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.t === tier));
+    const g = norm(term);
+    const rows = all.filter(([n, t, alts]) => (!tier || t === tier) && (!g || [n, ...alts].some(x => norm(x).includes(g))));
+    ul.innerHTML = "";
+    rows.slice(0, 200).forEach(([n, t]) => {
+      const li = document.createElement("li"); if (n === mine) li.className = "mine";
+      const ic = document.createElement("span"); ic.appendChild(iconCanvas(TIERS[t].icon));
+      const nm = document.createElement("span"); nm.textContent = n;
+      const pt = document.createElement("span"); pt.textContent = `+${TIERS[t].pts}`; pt.style.color = RANK_COLORS[TIERS[t].icon];
+      li.append(ic, nm, pt); ul.appendChild(li);
+    });
+    foot.innerHTML = `<span>${Math.min(200, rows.length)} of ${rows.length} answers</span><span>${rows.length > 200 ? "search to narrow" : ""}</span>`;
+  };
+  chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tier = +b.dataset.t; draw(); } });
+  input.addEventListener("input", () => { term = input.value; draw(); });
+  box.append(chips, input, ul, foot); draw();
+  return box;
+}
 function showSummary() {
-  const max = PROMPTS * 100, [, rank, rankIcon] = RANKS.find(([min]) => game.total >= min);
-  $("sumRank").textContent = rank;
+  const max = PROMPTS * 100;
+  const bands = [...RANKS].reverse();                                    // low → high
+  const me = RANKS.find(([min]) => game.total >= min);
+  const dist = (game.total * 10).toLocaleString();
   $("sumScore").textContent = game.total;
-  $("sumMax").textContent = `/ ${max}`;
-  $("sumDist").textContent = `${(game.total * 10).toLocaleString()}m journey`;
-  const ri = $("sumRankIcon"); ri.innerHTML = ""; ri.appendChild(iconCanvas(rankIcon));
+  $("sumDist").textContent = `+${dist}m`;
+
+  // score range split into the five rank bands, with YOU on it
+  const segs = bands.map(([min, , icon], i) => {
+    const hi = i < bands.length - 1 ? bands[i + 1][0] : max + 1;
+    return `<i class="${icon === me[2] ? "me" : ""}" style="width:${(hi - min) / (max + 1) * 100}%;background:${RANK_COLORS[icon]}"></i>`;
+  }).join("");
+  $("sumRange").innerHTML = `<div class="you" style="left:${game.total / max * 100}%"></div><div class="bands">${segs}</div>
+    <div class="ticks"><span>0</span><span>${max / 2}</span><span>${max}</span></div>
+    <p>${esc(me[1])} · ${game.total} OF ${max} POSSIBLE</p>`;
+
+  // journey log
   const list = $("sumList"); list.innerHTML = "";
   game.results.forEach((r, i) => {
     const li = document.createElement("li");
-    const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
-    const txt = document.createElement("div");
-    const q = document.createElement("b"); q.textContent = QUESTIONS[i].q.replace(/^Name (a|an) /i, "");
-    const a = document.createElement("i");
-    a.textContent = r.tier ? r.answer : (r.typed ? `${r.typed}: not on the list` : (r.timeout ? "time ran out" : "no answer"));
-    if (!r.tier) a.className = "miss";
-    txt.append(q, a);
-    const icon = document.createElement("span"); icon.className = "ic";
-    if (r.tier) icon.appendChild(iconCanvas(TIERS[r.tier].icon));
-    const pts = document.createElement("em"); pts.textContent = r.tier ? `+${r.pts}` : "0";
-    if (r.tier === 5) pts.className = "gold";
-    li.append(n, txt, icon, pts);
+    li.className = "lrow"; li.dataset.q = i; li.tabIndex = 0;
+    const label = r.tier ? r.answer : (r.typed ? `${r.typed}: not on the list` : (r.timeout ? "time ran out" : "no answer"));
+    const q = QUESTIONS[i].q.replace(/^Name (a|an) /i, "").replace(/\s*\(.*\)$/, "");
+    li.innerHTML = `<span class="n">${i + 1}</span>
+      <div class="lab"><b class="${r.tier ? "" : "miss"}">${esc(label)}</b><small>${esc(q)}</small></div>
+      <em class="${r.tier === 5 ? "gold" : ""}">${r.tier ? "+" + r.pts : "0"} <span class="chev">+</span></em>
+      <div class="trk"><span class="paw"></span>${r.tier ? `<div class="trail" style="width:${r.pts}%"></div>` : ""}</div>`;
+    if (r.tier) { const c = iconCanvas(TIERS[r.tier].icon); c.style.left = `${Math.max(4, r.pts)}%`; li.querySelector(".trk").appendChild(c); }
     list.appendChild(li);
   });
-  $("sumShare").textContent = `Juniland 🐾 ${game.total}/${max}\n${game.results.map(r => EMOJI[r.tier]).join("")}\n${rank} · ${(game.total * 10).toLocaleString()}m`;
-  $("summary").hidden = false;
+
+  list.querySelectorAll("li.lrow").forEach(li => {
+    const toggle = e => {
+      if (e.target.closest(".catch")) return;
+      if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      const open = li.classList.toggle("open");
+      li.querySelector(".chev").textContent = open ? "−" : "+";
+      li.querySelector(".catch")?.remove();
+      if (open) li.appendChild(catchPanel(+li.dataset.q));
+    };
+    li.addEventListener("click", toggle); li.addEventListener("keydown", toggle);
+  });
+
+  // the leash: rank legend, scaled to this many prompts
+  const ranks = $("sumRanks"); ranks.innerHTML = "";
+  [...bands].forEach(([min, name, icon], i) => {
+    const hi = i < bands.length - 1 ? bands[i + 1][0] - 1 : null;
+    const li = document.createElement("li"); if (icon === me[2]) li.className = "me";
+    li.innerHTML = `<span></span><span style="color:${RANK_COLORS[icon]}">${min}${hi === null ? "+" : "–" + hi}</span><b>${esc(RANK_LINES[icon])}</b>`;
+    li.firstChild.appendChild(iconCanvas(icon));
+    ranks.appendChild(li);
+  });
+
+  $("sumShare").textContent = `Juniland 🐾 ${game.total}/${max}\n${game.results.map(r => EMOJI[r.tier]).join("")}\n${me[1]} · ${dist}m`;
+  $("summary").hidden = false; $("summary").scrollTop = 0;
   document.body.classList.add("summarized");
   badge.classList.remove("show");
   SFX.sit(5);
@@ -604,7 +717,7 @@ $("sumCopy").addEventListener("click", async () => {
   const b = $("sumCopy");
   try { await navigator.clipboard.writeText($("sumShare").textContent); b.textContent = "COPIED!"; }
   catch (e) { const r = document.createRange(); r.selectNodeContents($("sumShare")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "SELECTED: COPY IT"; }
-  setTimeout(() => b.textContent = "COPY RESULTS", 1800);
+  setTimeout(() => b.textContent = "COPY RESULT", 1800);
 });
 $("sumAgain").addEventListener("click", () => {
   ensureAudio();
