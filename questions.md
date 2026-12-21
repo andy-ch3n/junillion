@@ -37,6 +37,14 @@ Hint: any release year counts. Movies don't count.
 - 10 pts: Friends; The Office; Breaking Bad; Game of Thrones (GOT); Stranger Things; Squid Game; Grey’s Anatomy (Greys Anatomy); How I Met Your Mother (HIMYM); Modern Family; The Big Bang Theory (Big Bang Theory); The Simpsons; Bridgerton; Wednesday; Love Is Blind; The Walking Dead (Walking Dead, TWD); Euphoria; Brooklyn Nine-Nine (Brooklyn 99, B99); Parks and Recreation (Parks and Rec, Parks & Rec); The Last of Us (TLOU); Ted Lasso; Love Island
 - CHECK: Sealook, Crew Girl, Earle Meets World, Gary, Furious, Free Bert: confirm exact titles
 
+## 5. Name a VIDEO GAME one of us has played since 2021
+- 100 pts: BattleBit Remastered (BattleBit); Gamble With Your Friends; Mage Arena; MECCHA CHAMELEON (Meccha Chameleon); Monopoly Plus; Chained Together; MapleStory Classic (MapleStory, Maple Story)
+- 85 pts: Don’t Starve Together (Dont Starve Together, Don't Starve); Factorio; Lost Ark; Smite; Heroes of the Storm; The Finals; Content Warning; R.E.P.O. (REPO); PEAK; Animal Crossing: Pocket Camp (Pocket Camp)
+- 60 pts: Lethal Company; Phasmophobia; Dead by Daylight; Kirby and the Forgotten Land (Kirby); Hello Kitty Island Adventure (Hello Kitty); Bloons TD 6 (Bloons, BTD6, Bloons TD); Civilization VI (Civilization, Civ 6, Civ VI, Civ); Rust; ARK: Survival Evolved (ARK); Valheim; Sons of the Forest (The Forest); Escape from Tarkov (Tarkov); Old School RuneScape (OSRS, RuneScape); StarCraft II (StarCraft 2, StarCraft); Teamfight Tactics (TFT)
+- 30 pts: Valorant; Overwatch 2 (Overwatch); Apex Legends (Apex); Genshin Impact; Stardew Valley; Rocket League; Super Smash Bros. Ultimate (Smash, Smash Bros, Super Smash Bros); Mario Party; It Takes Two; Fall Guys; World of Warcraft (WoW, Warcraft); Counter-Strike 2 (Counter-Strike, CS2, CSGO, CS:GO); GeoGuessr; Jackbox Party Packs (Jackbox); Overcooked (Overcooked 2); Halo Infinite (Halo); Battlefield; Nintendo Switch Sports (Switch Sports); The Witcher 3 (Witcher 3, The Witcher, Witcher); Terraria; Dota 2 (Dota); Marvel Rivals; Palworld; Helldivers 2 (Helldivers); Diablo IV (Diablo 4, Diablo)
+- 10 pts: Minecraft; Fortnite; Mario Kart 8 Deluxe (Mario Kart, Mario Kart 8); Pokémon (Pokemon); Animal Crossing (Animal Crossing: New Horizons, ACNH, New Horizons); Call of Duty (Warzone, COD, Call of Duty Warzone); Candy Crush; League of Legends (League, LoL); Wordle; Zelda (Breath of the Wild, Tears of the Kingdom, BOTW, TOTK, Legend of Zelda); The Sims (Sims, Sims 4, The Sims 4)
+- NOT on the list: Baldur's Gate 3 (scores 0)
+
 ## Still needed
-- 3 more questions
+- 2 more questions
 - Names, wedding date, colors/theme
