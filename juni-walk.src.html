@@ -1034,6 +1034,7 @@ const Store = {
 };
 
 let playerName = "", everyone = [], gameState = {}, submitted = false;
+let seenState = false;
 const HOSTING = location.hash === "#host";
 const phase = () => gameState.phase || (gameState.closed ? "done" : "lobby");
 try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
@@ -1125,7 +1126,7 @@ $("hostReset").addEventListener("click", async () => {
   try {
     await Store.clearResults(everyone.map(r => r.id).filter(Boolean));
     await Store.setState({ phase: "lobby", at: Date.now(), reset: Date.now() });
-    $("hostMsg").textContent = "Restarted: scores wiped, guests are back at the name screen.";
+    $("hostMsg").textContent = "Restarted: scores wiped, guests are back at the starting screen.";
   } catch (e) { $("hostMsg").textContent = "Couldn't restart: only the page's owner can."; }
   b.textContent = "RESTART GAME ↺";
 });
@@ -1172,9 +1173,10 @@ $("gateForm").addEventListener("submit", e => {
   await Store.init();
   Store.onResults(rows => { everyone = rows; drawWait(); drawHost(); if (!$("board").hidden) renderBoard(); });
   Store.onState(st => {
-    const prevReset = gameState.reset;
+    const prevReset = gameState.reset, first = !seenState; seenState = true;
     const wasClosed = phase() === "done"; gameState = st || {};
-    if (!HOSTING && st && st.reset && prevReset !== undefined && st.reset !== prevReset) { location.reload(); return; }
+    // host hit RESTART GAME: guests go back to the starting screen
+    if (!HOSTING && !first && st && st.reset && st.reset !== prevReset) { location.href = location.protocol === "file:" ? "start.html" : "index.html"; return; }
     drawGate();
     drawWait(); drawHost();
     // when the host calls time, finished players are taken to the board
