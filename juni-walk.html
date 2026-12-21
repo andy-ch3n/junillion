@@ -311,6 +311,7 @@
       <div class="hbtns">
         <button id="hostStart">START GAME ▶</button>
         <button id="hostClose">END GAME ♛</button>
+        <button id="hostReset" class="alt">RESTART GAME ↺</button>
       </div>
       <p class="hmsg" id="hostMsg"></p>
       <div class="finished" id="finished"></div>
@@ -1104,7 +1105,7 @@ function renderBoard() {
 $("sumBoard").addEventListener("click", showBoard);
 $("boardMine").addEventListener("click", () => { $("board").hidden = true; $("summary").hidden = false; });
 
-// host dashboard: one game per link. START GAME lets guests in; END GAME reveals the leaderboard to everyone
+// host dashboard: START GAME lets guests in; END GAME reveals the leaderboard; RESTART GAME wipes results back to the lobby
 const setPhase = async ph => {
   $("hostMsg").textContent = "";
   try { await Store.setState({ phase: ph, at: Date.now() }); }
@@ -1112,6 +1113,22 @@ const setPhase = async ph => {
 };
 $("hostStart").addEventListener("click", () => setPhase("live"));
 $("hostClose").addEventListener("click", () => setPhase("done"));
+let resetArmed = 0;
+$("hostReset").addEventListener("click", async () => {
+  const b = $("hostReset");
+  if (Date.now() - resetArmed > 4000) {                  // first tap arms it; second tap within 4 s wipes
+    resetArmed = Date.now(); b.textContent = "TAP AGAIN: WIPES ALL SCORES";
+    setTimeout(() => { if (Date.now() - resetArmed >= 4000) b.textContent = "RESTART GAME ↺"; }, 4100);
+    return;
+  }
+  resetArmed = 0; b.textContent = "RESTARTING…";
+  try {
+    await Store.clearResults(everyone.map(r => r.id).filter(Boolean));
+    await Store.setState({ phase: "lobby", at: Date.now(), reset: Date.now() });
+    $("hostMsg").textContent = "Restarted: scores wiped, guests are back at the name screen.";
+  } catch (e) { $("hostMsg").textContent = "Couldn't restart: only the page's owner can."; }
+  b.textContent = "RESTART GAME ↺";
+});
 function drawHost() {
   if (!HOSTING) return;
   const ph = phase();
@@ -1119,6 +1136,7 @@ function drawHost() {
   $("phaseDot").className = ph;
   $("hostInfo").textContent = `${everyone.length} FINISHED`;
   $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live";
+  $("hostReset").hidden = ph === "lobby" && !everyone.length;
   const fin = $("finished"); fin.innerHTML = "";
   ranked().forEach(r => { const t = document.createElement("span"); t.textContent = r.name; fin.appendChild(t); });
   document.body.classList.toggle("reveal", ph === "done");
@@ -1154,7 +1172,9 @@ $("gateForm").addEventListener("submit", e => {
   await Store.init();
   Store.onResults(rows => { everyone = rows; drawWait(); drawHost(); if (!$("board").hidden) renderBoard(); });
   Store.onState(st => {
+    const prevReset = gameState.reset;
     const wasClosed = phase() === "done"; gameState = st || {};
+    if (!HOSTING && st && st.reset && prevReset !== undefined && st.reset !== prevReset) { location.reload(); return; }
     drawGate();
     drawWait(); drawHost();
     // when the host calls time, finished players are taken to the board
