@@ -953,7 +953,8 @@ document.getElementById("form").addEventListener("submit", e => {
     if (!tried.childElementCount) { const l = document.createElement("b"); l.textContent = "NOT ON THE LIST:"; tried.appendChild(l); }
     const t = document.createElement("span"); t.textContent = typed.slice(0, 40); tried.appendChild(t);
     result.textContent = "Not on the list. Keep guessing!";
-    input.select();
+    input.value = "";                                   // clear it so they can type the next guess right away
+    input.focus();
     return;
   }
   result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not quite.";
