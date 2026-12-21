@@ -2,6 +2,8 @@
 
 Settings: 20 seconds per question · typed answers · typo-tolerant matching · shared leaderboard
 
+Scoring (Krillion's point values, dog version): 5 pts tier = Golden Bone 100 (One in a Junillion) · 4 = Buried Bone 85 · 3 = Pup Cup 60 · 2 = Tennis Ball 30 · 1 = Kibble 10 · not on the list = 0
+
 ## 1. Name a city we've traveled to together in the past 5 years
 - 5 pts: Puigpunyent; Deià (Deia); Sóller (Soller); San Sebastián (San Sebastian, Donostia); Phu Quoc (Phú Quốc)
 - 4 pts: Palma de Mallorca (Palma, Mallorca); Tainan; Keelung; Kaohsiung (Kaoshiung, Gaoxiong, Kao); Barcelona

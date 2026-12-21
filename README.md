@@ -1,6 +1,7 @@
 # wedding-trivia
-## Juni's run (points animation)
-`juni-walk.html`: Juni gallops across a painted fantasy meadow. The more points an answer is worth, the farther she runs.
-- `assets/juni-run-sprite.webp`: the real Juni, a 9-frame gallop cut from the dog-park video
-- `assets/meadow-background.webp` + `assets/meadow-grass-front.webp`: the sunset meadow (moon, castle, river, blossom tree), painted by `assets/paint_meadow.py`
-- Edit `juni-walk.src.html`, then run `python3 build.py` to inline the images into one file. In the quiz, call `JuniWalk.walkTo(points)`.
+## Juni's journey (pixel game)
+- `start.html` — Juniland start screen (candy pixel world, pixel Juni trotting the hills, "Begin Juni's Journey").
+- `juni-walk.html` — the score reveal: pixel Juni gallops across a pixel sunset meadow, sits at her tier, and the item pops up beside her.
+  Scoring uses Krillion's values: Kibble 10 · Tennis Ball 30 · Pup Cup 60 · Buried Bone 85 · Golden Bone 100 (One in a Junillion).
+- Juni's run frames are cut from real park video (`assets/juni-run-sprite.webp` → `assets/pixel-juni-run.png`); the meadow is painted by `assets/paint_meadow.py`, the pixel versions by `assets/pixel_assets.py`.
+- Edit the `*.src.html` files, then run `python3 build.py`. In the quiz, call `JuniWalk.walkTo(tier)` (0–5); it resolves with the points once she sits.

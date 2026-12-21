@@ -3,128 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Juni Walk — points meter</title>
-<meta name="claude:search" content="Points animation for a wedding trivia game: a real dog photo-cutout gallops across a painted sunset fantasy meadow with a castle, river and glowing blossom tree. Type an answer or pick a score and the dog runs farther for rarer answers. Score meter, game reveal animation.">
+<title>Juni's journey</title>
+<meta name="claude:search" content="Pixel-art points reveal for a wedding trivia game: a pixel dog made from real video frames gallops across a pixel sunset meadow, stops at a scoring tier and sits. Rarer answers send her farther, from Kibble 10 to a Golden Bone, One in a Junillion, 100. Retro game score screen.">
 <style>
-  :root { --pink: #f0b7b3; --pink-dark: #c98884; --ink: #2b2b2b; }
-  * { box-sizing: border-box; }
+  @font-face { font-family: "Silkscreen"; font-weight: 400; src: url("{{SILK400}}") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Silkscreen"; font-weight: 700; src: url("{{SILK700}}") format("woff2"); font-display: swap; }
+  @font-face { font-family: "VT323"; font-weight: 400; src: url("{{VT323}}") format("woff2"); font-display: swap; }
+  :root { --pink: #ff6fae; --pink-soft: #ffb6d6; --mint: #4fd1d9; --cream: #fff4e6; --choc: #24121c; --gold: #ffd34d; --s: 2px; }
+  * { box-sizing: border-box; margin: 0; }
   body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #f6f3ee; color: var(--ink);
-    display: flex; flex-direction: column; align-items: center; padding: 32px 16px; gap: 20px;
+    min-height: 100vh; background: var(--choc); color: var(--cream);
+    font-family: "VT323", ui-monospace, monospace; font-size: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 28px 12px 40px;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,182,214,.07) 1px, transparent 0); background-size: 6px 6px;
   }
-  h1 { margin: 0; font-size: 1.4rem; }
-  .sub { margin: 0; color: #6b6660; font-size: .95rem; text-align: center; }
-
-  /* ---------- the meadow (painted by assets/paint_meadow.py) ---------- */
-  .field {
-    width: min(960px, 100%); aspect-ratio: 1300 / 743; position: relative;
-    border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.12);
-    background: url("{{BG}}") center / cover no-repeat;
+  .scan { position: fixed; inset: 0; pointer-events: none; z-index: 20;
+    background: repeating-linear-gradient(rgba(255,255,255,.06) 0 1px, transparent 1px 3px); mix-blend-mode: soft-light; }
+  h1 {
+    font-family: "Silkscreen", monospace; font-weight: 700; font-size: clamp(26px, 5vw, 48px); letter-spacing: .06em;
+    color: #fff; text-shadow: -3px 0 0 var(--pink), 3px 0 0 var(--mint);
   }
-  .front-grass {
-    position: absolute; left: 0; right: 0; top: 83.45%; height: 6.53%; z-index: 3; pointer-events: none;
-    background: url("{{FG}}") 0 0 / 100% 100% no-repeat;
-  }
-  .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
-  .firefly {
-    position: absolute; width: 5px; height: 5px; border-radius: 50%;
-    background: #fff6c8; box-shadow: 0 0 6px 3px rgba(255,226,140,.75), 0 0 14px 6px rgba(255,200,120,.35);
-    animation: drift var(--d) ease-in-out infinite alternate, twinkle var(--t) ease-in-out infinite alternate;
-  }
-  @keyframes drift { from { transform: translate(0,0); } to { transform: translate(var(--dx), var(--dy)); } }
-  @keyframes twinkle { from { opacity: .15; } to { opacity: 1; } }
-  .petal {
-    position: absolute; top: -12px; width: 9px; height: 6px; border-radius: 60% 10% 60% 10%;
-    background: linear-gradient(135deg, #ffe4ee, #f6a3c3);
-    animation: fall var(--d) linear infinite; animation-delay: var(--delay);
-  }
-  @keyframes fall {
-    0%   { transform: translate(0, 0) rotate(0); opacity: 0; }
-    10%  { opacity: .95; }
-    100% { transform: translate(var(--dx), calc(var(--h) + 20px)) rotate(var(--r)); opacity: .9; }
-  }
-  @media (prefers-reduced-motion: reduce) { .firefly, .petal { animation: none; } .petal { display: none; } }
-
-  .marker {
-    position: absolute; transform: translateX(-50%);
-    font-size: clamp(.62rem, 1.5vw, .8rem); font-weight: 700; color: #fff; z-index: 3;
-    background: rgba(48,30,70,.38); backdrop-filter: blur(2px);
-    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-    transition: background .3s;
-  }
-  .marker.hit { background: var(--pink-dark); }
-
-  /* ---------- Juni: real frames cut from the dog-park video ---------- */
-  .juni {
-    position: absolute; left: 0; top: 0; z-index: 2;
-    will-change: transform; pointer-events: none;
-  }
-  .juni .sprite {
-    width: 100%; height: 100%;
-    background: url("{{SPRITE}}") 0 0 / 900% 100% no-repeat;
-    /* warm her up to match the sunset, with a soft golden rim light */
-    filter: sepia(.12) saturate(1.08) brightness(1.03) drop-shadow(0 -1px 1.5px rgba(255,205,160,.7)) drop-shadow(1px 0 2px rgba(255,180,150,.35));
-  }
-  .juni .shadow {
-    position: absolute; left: 22%; right: 14%; bottom: 13%; height: 9%;
-    background: radial-gradient(ellipse at 45% 50%, rgba(40,30,60,.5), transparent 70%);
-    filter: blur(2px); z-index: -1;
-  }
-
-  .badge {
-    position: absolute; z-index: 3;
-    transform: translate(-50%, 8px) scale(.6); opacity: 0;
-    background: #fff; border: 2px solid var(--pink); color: var(--pink-dark);
-    font-weight: 800; padding: 6px 12px; border-radius: 999px;
-    transition: opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1);
-    white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.15);
-  }
-  .badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-
-  /* ---------- demo controls ---------- */
-  .panel { width: min(960px, 100%); background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.06); display: grid; gap: 14px; }
-  .q { font-weight: 700; }
-  form { display: flex; gap: 8px; flex-wrap: wrap; }
-  input[type=text] { flex: 1 1 240px; font: inherit; padding: 10px 12px; border: 1.5px solid #d8d3cb; border-radius: 10px; }
-  button { font: inherit; font-weight: 600; cursor: pointer; padding: 10px 14px; border-radius: 10px; border: 0; background: var(--pink-dark); color: #fff; }
-  button.ghost { background: #f1ece5; color: var(--ink); }
-  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .result { min-height: 1.4em; color: #6b6660; }
+  .sub { color: var(--pink-soft); letter-spacing: .14em; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div class="scan"></div>
+<h1>JUNI'S JOURNEY</h1>
+<p class="sub">rarer answers send her farther</p>
 
-<h1>Juni's run</h1>
-<p class="sub">The rarer the answer, the farther Juni runs across the meadow.</p>
+<style>
+  .field {
+    width: min(960px, 100%); aspect-ratio: 432 / 247; position: relative; overflow: hidden;
+    border: 4px solid var(--pink); box-shadow: 0 0 0 3px rgba(255,111,174,.25), 0 0 24px rgba(255,111,174,.35);
+    background: url("{{BG}}") 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  }
+  .front-grass { position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none;
+    background: url("{{FG}}") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+  .juni { position: absolute; left: 0; top: 0; z-index: 2; image-rendering: pixelated; background-repeat: no-repeat; pointer-events: none; }
+  .shadow { position: absolute; z-index: 1; height: var(--s); background: rgba(60,30,70,.35); pointer-events: none; }
 
+  .tier { position: absolute; z-index: 4; transform: translateX(-50%); pointer-events: none;
+    font-family: "Silkscreen", monospace; font-size: clamp(8px, 1.15vw, 12px); line-height: 1; color: #fff; text-align: center;
+    background: rgba(36,18,28,.72); padding: 2px 4px; white-space: nowrap; }
+  .tier.hit { background: var(--pink); }
+  .item { position: absolute; z-index: 4; width: calc(var(--s) * 14); height: calc(var(--s) * 14); image-rendering: pixelated;
+    transform: translate(-50%, 0) scale(0); pointer-events: none; }
+  .item.show { animation: pop .45s steps(5) forwards, hop 1s steps(2) .5s 3; }
+  @keyframes pop { 0% { transform: translate(-50%, 0) scale(0); } 60% { transform: translate(-50%, calc(var(--s) * -10)) scale(1.3); } 100% { transform: translate(-50%, 0) scale(1); } }
+  @keyframes hop { 50% { transform: translate(-50%, calc(var(--s) * -3)) scale(1); } 0%, 100% { transform: translate(-50%, 0) scale(1); } }
+
+  .fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  .fly { position: absolute; width: var(--s); height: var(--s); background: #fff3b0;
+    box-shadow: 0 0 calc(var(--s) * 2) var(--s) rgba(255,220,120,.6);
+    animation: drift var(--d) steps(14) infinite alternate, blink var(--t) steps(2) infinite; }
+  @keyframes drift { to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes blink { 50% { opacity: .2; } }
+  .petal { position: absolute; top: -6px; width: calc(var(--s) * 2); height: var(--s); background: #ffc1d8;
+    animation: fall var(--d) steps(40) infinite; animation-delay: var(--delay); }
+  @keyframes fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--h)); } }
+
+  .badge {
+    position: absolute; z-index: 6; left: 50%; top: 9%; transform: translateX(-50%) scale(.4); opacity: 0;
+    display: flex; flex-direction: column; align-items: center; gap: .25em; text-align: center;
+    font-family: "Silkscreen", monospace; font-size: clamp(11px, 2vw, 20px); letter-spacing: .08em;
+    background: rgba(36,18,28,.88); color: #fff; border: 4px solid var(--gold); padding: .6em 1.2em; white-space: nowrap;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.35); transition: transform .3s steps(4), opacity .1s;
+  }
+  .badge b { color: var(--gold); font-size: 2.6em; line-height: 1; text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
+  .badge i { font-style: normal; color: var(--pink-soft); font-size: .75em; }
+  .badge.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .badge.miss { border-color: var(--pink-soft); }
+  .badge.miss b { color: var(--pink-soft); }
+</style>
 <div class="field" id="field">
-  <div class="juni" id="juni"><div class="shadow"></div><div class="sprite" id="sprite"></div></div>
-  <div class="front-grass"></div>
+  <div class="shadow" id="shadow"></div>
+  <div class="juni" id="juni"></div>
+  <canvas class="item" id="item" width="10" height="10"></canvas>
+  <div class="front-grass" id="grass"></div>
   <div class="fx" id="fx"></div>
   <div class="badge" id="badge"></div>
 </div>
 
+<style>
+  .panel { width: min(960px, 100%); display: grid; gap: 14px; padding: 18px;
+    background: rgba(58,30,44,.7); border: 3px solid var(--mint); box-shadow: 0 0 16px rgba(79,209,217,.25); }
+  .q { font-family: "Silkscreen", monospace; font-size: clamp(14px, 2vw, 18px); letter-spacing: .04em; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input { flex: 1 1 240px; font: inherit; font-size: 22px; color: var(--cream); background: var(--choc);
+    border: 3px solid rgba(255,182,214,.45); padding: 8px 12px; }
+  input:focus { outline: none; border-color: var(--pink); }
+  button { font-family: "Silkscreen", monospace; font-size: 15px; letter-spacing: .08em; cursor: pointer;
+    color: var(--cream); background: var(--choc); border: 3px solid var(--pink); padding: 9px 14px; min-height: 44px; }
+  button:hover, button:focus-visible { background: #4a1f37; outline: none; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .row span { color: var(--pink-soft); margin-right: 4px; }
+  .row button { border-color: rgba(255,182,214,.35); font-size: 13px; padding: 8px 10px; }
+  .result { min-height: 1.2em; color: var(--pink-soft); }
+  .back { color: var(--mint); font-family: "Silkscreen", monospace; font-size: 13px; letter-spacing: .1em; text-decoration: none; }
+</style>
 <div class="panel">
   <div class="q">Name a city we've traveled to together in the past 5 years</div>
   <form id="form" autocomplete="off">
-    <input type="text" id="answer" placeholder="Type an answer…">
-    <button type="submit">Go, Juni!</button>
+    <input type="text" id="answer" placeholder="type an answer…">
+    <button type="submit">FETCH!</button>
   </form>
-  <div class="row">
-    <span style="color:#6b6660;font-size:.9rem;margin-right:4px">Try a score:</span>
-    <button class="ghost" data-score="0">0</button>
-    <button class="ghost" data-score="1">1</button>
-    <button class="ghost" data-score="2">2</button>
-    <button class="ghost" data-score="3">3</button>
-    <button class="ghost" data-score="4">4</button>
-    <button class="ghost" data-score="5">5</button>
-  </div>
+  <div class="row" id="tryRow"><span>try a tier:</span></div>
   <div class="result" id="result"></div>
 </div>
+<a class="back" href="index.html">◀ BACK TO START</a>
 
 <script>
-/* ---------- Q1 answers, from questions.md ---------- */
+{
+/* ---------- scoring: Krillion's point values, dog version ---------- */
+// tier 1–5 in questions.md → points and name. (Krillion's 15-pt "Too Clever" is a judgment call, so it's left out.)
+const TIERS = [
+  null,
+  { pts: 10,  name: "KIBBLE",      icon: "kibble" },
+  { pts: 30,  name: "TENNIS BALL", icon: "ball" },
+  { pts: 60,  name: "PUP CUP",     icon: "cup" },
+  { pts: 85,  name: "BURIED BONE", icon: "dig" },
+  { pts: 100, name: "GOLDEN BONE", icon: "gold", title: "ONE IN A JUNILLION" },
+];
+const MAX = 100;
+
+/* ---------- Q1 answers (tiers from questions.md) ---------- */
 const ANSWERS = {
   5: ["Puigpunyent", "Deià|Deia", "Sóller|Soller", "San Sebastián|San Sebastian|Donostia", "Phu Quoc|Phú Quốc"],
   4: ["Palma de Mallorca|Palma|Mallorca", "Tainan", "Keelung", "Kaohsiung|Kaoshiung|Gaoxiong|Kao", "Barcelona"],
@@ -136,159 +139,183 @@ const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase
 function lev(a, b) {
   const d = Array.from({length: a.length + 1}, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++)
-    for (let j = 1; j <= b.length; j++)
-      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
   return d[a.length][b.length];
 }
-function score(guess) {
-  const g = norm(guess);
-  if (!g) return null;
-  for (const pts of [5,4,3,2,1])
-    for (const entry of ANSWERS[pts]) {
-      const names = entry.split("|");
-      for (const n of names) {
-        const t = norm(n);
-        const tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : 2;
-        if (lev(g, t) <= tol) return { pts, name: names[0] };
-      }
-    }
-  return { pts: 0, name: null };
+function judge(guess) {
+  const g = norm(guess); if (!g) return null;
+  for (const tier of [5,4,3,2,1]) for (const entry of ANSWERS[tier]) {
+    const names = entry.split("|");
+    for (const n of names) { const t = norm(n), tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : 2;
+      if (lev(g, t) <= tol) return { tier, name: names[0] }; }
+  }
+  return { tier: 0, name: null };
 }
 
-/* ---------- the run ---------- */
-const MAX_PTS = 5;
-const FRAMES = 9;                 // one gallop stride, 30 fps from the video
-const STAND = 3;                  // frame with all four paws down, where she stops
-const CELL_W = 289, CELL_H = 152; // sprite cell size (2x)
-const FEET = 0.83;                // paws sit this far down the cell
-const NOSE = 0.88;                // nose sits this far across the cell
-const field = document.getElementById("field");
-const juni = document.getElementById("juni");
-const sprite = document.getElementById("sprite");
-const badge = document.getElementById("badge");
-let x = 0, anim = null;
+/* ---------- pixel icons for each tier ---------- */
+const ICONS = {
+  kibble: { pal: { B: "#b07a43", b: "#6e4224" }, map: [
+    "..........", "...bb.....", "..bBBb....", "..bBBb.bb.", "...bb.bBBb", "......bBBb", ".bb....bb.", "bBBb......", "bBBb......", ".bb......." ] },
+  ball: { pal: { Y: "#d8f04a", y: "#93ad22", w: "#ffffff" }, map: [
+    "...yyyy...", "..yYYYYy..", ".yYwYYYYy.", "yYYYwYYYYy", "yYYYYwYYYy", "yYYYYwYYYy", "yYYYwYYYYy", ".yYwYYYYy.", "..yYYYYy..", "...yyyy..." ] },
+  cup: { pal: { w: "#ffffff", p: "#ff8cc0", C: "#fff1e2", c: "#c9b29a" }, map: [
+    "....w.....", "...www....", "..wwwww...", ".wwwwwww..", "pppppppppp", ".cCCCCCCc.", ".cCpCCpCc.", "..cCCCCc..", "..cCCCCc..", "...cccc..." ] },
+  dig: { pal: { w: "#fff3e0", s: "#d9c6b0", D: "#9a6440", d: "#5e3a24" }, map: [
+    "..........", ".ww....ww.", "wwswwwwsww", ".ww....ww.", "..........", "...dddd...", ".dDDDDDDd.", "dDDdDDdDDd", "dDDDDdDDDd", ".dddddddd." ] },
+  gold: { pal: { G: "#ffd34d", g: "#c9962a", s: "#fffbe0" }, map: [
+    "........s.", ".gg....gss", "gGGg..gGg.", ".gGGGGGGg.", ".gGGsGGGg.", "gGGg..gGg.", ".gg....gg.", "..s.......", ".sss......", "..s......." ] },
+};
+function iconCanvas(key) {
+  const c = document.createElement("canvas"); c.width = c.height = 10;
+  const g = c.getContext("2d"), ic = ICONS[key];
+  ic.map.forEach((row, y) => [...row].forEach((ch, x) => { if (ic.pal[ch]) { g.fillStyle = ic.pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
 
-const W = () => field.clientWidth, H = () => field.clientHeight;
-const juniW = () => W() * 0.19;                  // about how big she is that close to the camera
-const juniH = () => juniW() * CELL_H / CELL_W;
-const groundY = () => H() * 0.868;               // the strip of lawn she runs along
-const startX = () => -juniW() * 0.08;
-const xFor = pts => startX() + (W() - juniW() * 0.96 - startX()) * (pts / MAX_PTS);
-const noseX = px => px + juniW() * NOSE;
+/* ---------- scene geometry, all in art pixels (the meadow is 432 wide) ---------- */
+const ART_W = 432, ART_H = 247, GROUND = 214;            // paws touch the lawn here
+const RUN = { src: "{{RUN}}", w: 64, h: 34, frames: 9, feet: 29, nose: 58 };
+const SIT = { src: "{{SIT}}", w: 40, h: 34, frames: 2, feet: 33, nose: 36 };
+const STAND = 3;                                           // all-paws-down frame of the gallop
+const START = -4, END = ART_W - RUN.w - 22;
+const field = document.getElementById("field"), juni = document.getElementById("juni"), shadow = document.getElementById("shadow");
+const badge = document.getElementById("badge"), grass = document.getElementById("grass");
+let S = 2, x = START, anim = null, wag = null;
+
+const xFor = pts => START + (END - START) * (pts / MAX);
+const noseAt = xx => xx + RUN.nose;
+const sitLeft = xx => Math.round(xx + RUN.nose - SIT.nose - 2);
+const sitCenter = xx => sitLeft(xx) + SIT.w / 2;
+const itemEl = document.getElementById("item");
 
 function layout() {
-  juni.style.width = juniW() + "px";
-  juni.style.height = juniH() + "px";
-  juni.style.top = (groundY() - juniH() * FEET) + "px";
-  field.querySelectorAll(".marker").forEach(m => m.remove());
-  for (let p = 1; p <= MAX_PTS; p++) {
-    const m = document.createElement("div");
-    m.className = "marker"; m.dataset.pts = p;
-    m.textContent = p === 1 ? "1 pt" : p + " pts";
-    m.style.left = Math.min(W() - 28, noseX(xFor(p))) + "px";
-    m.style.top = (groundY() + H() * 0.035) + "px";
-    field.appendChild(m);
-  }
+  S = field.clientWidth / ART_W;
+  document.documentElement.style.setProperty("--s", S + "px");
+  grass.style.top = (206 * S) + "px"; grass.style.height = (17 * S) + "px";
+  field.querySelectorAll(".tier").forEach(t => t.remove());
+  TIERS.forEach((t, i) => {
+    if (!t) return;
+    const el = document.createElement("div"); el.className = "tier"; el.dataset.tier = i;
+    el.textContent = t.pts;
+    el.style.left = Math.min(ART_W - 10, sitCenter(xFor(t.pts))) * S + "px";
+    el.style.top = (GROUND + 6) * S + "px";
+    field.appendChild(el);
+  });
+  pose("run", STAND); place(START);
 }
-function place(px, frame) {
-  x = px;
-  juni.style.transform = `translateX(${px}px)`;
-  sprite.style.backgroundPosition = `${(frame / (FRAMES - 1)) * 100}% 0`;
+function pose(kind, frame) {
+  const P = kind === "sit" ? SIT : RUN;
+  juni.dataset.kind = kind;
+  juni.style.width = P.w * S + "px"; juni.style.height = P.h * S + "px";
+  juni.style.backgroundImage = `url("${P.src}")`;
+  juni.style.backgroundSize = `${P.w * P.frames * S}px ${P.h * S}px`;
+  juni.style.backgroundPosition = `${-frame * P.w * S}px 0`;
+  juni.style.top = (GROUND - P.feet) * S + "px";
+}
+function place(xx) {
+  x = xx;
+  const sit = juni.dataset.kind === "sit";
+  const left = sit ? sitLeft(xx) : Math.round(xx);   // she sits where her nose stopped
+  juni.style.transform = `translateX(${left * S}px)`;
+  shadow.style.left = (left + (sit ? 8 : 12)) * S + "px";
+  shadow.style.width = (sit ? 26 : 38) * S + "px";
+  shadow.style.top = (GROUND + 1) * S + "px";
 }
 
-function runTo(pts) {
-  cancelAnimationFrame(anim);
+function sitDown() {
+  pose("sit", 0); place(x);
+  let f = 0; clearInterval(wag);
+  wag = setInterval(() => { f ^= 1; juni.style.backgroundPosition = `${-f * SIT.w * S}px 0`; }, 230);
+}
+
+function showItem(key) {
+  const g = itemEl.getContext("2d"); g.clearRect(0, 0, 10, 10);
+  g.drawImage(iconCanvas(key), 0, 0);
+  // drop it right in front of her front paws
+  itemEl.style.left = Math.min(ART_W - 9, sitLeft(x) + SIT.w + 4) * S + "px";
+  itemEl.style.top = (GROUND - 14) * S + "px";
+  itemEl.classList.remove("show"); void itemEl.offsetWidth; itemEl.classList.add("show");
+}
+function showBadge(html, cls) {
+  badge.className = "badge " + (cls || "");
+  badge.innerHTML = html;
+  requestAnimationFrame(() => badge.classList.add("show"));
+}
+
+function walkTo(tier) {
+  cancelAnimationFrame(anim); clearInterval(wag);
   badge.classList.remove("show");
-  field.querySelectorAll(".marker").forEach(m => m.classList.remove("hit"));
-  place(startX(), STAND);
+  field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit"));
+  itemEl.classList.remove("show");
+  pose("run", STAND); place(START);
 
-  if (pts <= 0) {
-    showBadge("0 pts", noseX(x) - juniW() * 0.3);
-    return Promise.resolve();
+  const T = TIERS[tier];
+  if (!T) {                                     // not on the list: she just sits down where she is
+    setTimeout(sitDown, 250);
+    showBadge("<b>0</b>NO SCENT<i>not on the list</i>", "miss");
+    return Promise.resolve(0);
   }
-  const from = x, dist = xFor(pts) - from;
-  // tie the legs to the ground: one stride covers about 1.9 of her own body lengths,
-  // rounded so she lands back on the all-paws-down frame
-  const nominal = juniW() * 1.9;
-  const strides = Math.max(1, Math.round(dist / nominal));
-  const totalFrames = strides * FRAMES;
-  const speed = W() * 0.62;                       // px per second at full zoomies
-  const dur = Math.max(650, dist / speed * 1000 + 250);
+  const dist = xFor(T.pts) - START;
+  const stride = 62;                             // art px per gallop cycle
+  const totalFrames = Math.max(1, Math.round(dist / stride)) * RUN.frames;
+  const dur = Math.max(700, dist / 190 * 1000 + 300);
   const t0 = performance.now();
-
   return new Promise(resolve => {
     const step = now => {
       const t = Math.min(1, (now - t0) / dur);
-      // burst off the line, cruise, then put the brakes on
-      const e = t < .12 ? .06 * (t / .12) ** 2
-              : t < .8  ? .06 + (t - .12) / .68 * .82
-              : .88 + (1 - (1 - (t - .8) / .2) ** 2) * .12;
-      const f = (STAND + Math.floor(e * totalFrames)) % FRAMES;
-      place(from + dist * e, t < 1 ? f : STAND);
+      const e = t < .12 ? .06 * (t / .12) ** 2 : t < .8 ? .06 + (t - .12) / .68 * .82 : .88 + (1 - (1 - (t - .8) / .2) ** 2) * .12;
+      const frame = t < 1 ? (STAND + Math.floor(e * totalFrames)) % RUN.frames : STAND;
+      pose("run", frame); place(START + dist * e);
       if (t < 1) { anim = requestAnimationFrame(step); return; }
-      const m = field.querySelector(`.marker[data-pts="${pts}"]`);
-      if (m) m.classList.add("hit");
-      showBadge(`+${pts} ${pts === 1 ? "pt" : "pts"}`, Math.min(W() - 50, noseX(x) - juniW() * 0.3));
-      resolve();
+      setTimeout(() => {
+        sitDown();
+        field.querySelector(`.tier[data-tier="${tier}"]`)?.classList.add("hit");
+        showItem(T.icon);
+        showBadge(`<b>+${T.pts}</b>${T.name}${T.title ? `<i>${T.title}</i>` : ""}`);
+        resolve(T.pts);
+      }, 160);
     };
     anim = requestAnimationFrame(step);
   });
 }
-function showBadge(text, left) {
-  badge.textContent = text;
-  badge.style.left = left + "px";
-  badge.style.top = (groundY() - juniH() * FEET - 40) + "px";
-  requestAnimationFrame(() => badge.classList.add("show"));
+
+/* ---------- fireflies + blossom petals (square pixels) ---------- */
+const fx = document.getElementById("fx"), rnd = (a, b) => a + Math.random() * (b - a);
+for (let i = 0; i < 22; i++) {
+  const f = document.createElement("div"); f.className = "fly";
+  f.style.left = rnd(2, 96) + "%"; f.style.top = rnd(50, 90) + "%";
+  f.style.setProperty("--d", rnd(5, 11) + "s"); f.style.setProperty("--t", rnd(.8, 2.2) + "s");
+  f.style.setProperty("--dx", rnd(-40, 40) + "px"); f.style.setProperty("--dy", rnd(-26, 18) + "px");
+  f.style.animationDelay = `-${rnd(0, 10)}s, -${rnd(0, 2)}s`; fx.appendChild(f);
+}
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement("div"); p.className = "petal";
+  p.style.left = rnd(55, 100) + "%";
+  p.style.setProperty("--d", rnd(7, 13) + "s"); p.style.setProperty("--delay", `-${rnd(0, 13)}s`);
+  p.style.setProperty("--dx", `-${rnd(120, 400)}px`); p.style.setProperty("--h", (field.clientHeight + 20) + "px");
+  fx.appendChild(p);
 }
 
-/* ---------- fireflies + drifting blossom petals ---------- */
-(function ambience() {
-  const fx = document.getElementById("fx");
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  for (let i = 0; i < 26; i++) {
-    const f = document.createElement("div");
-    f.className = "firefly";
-    f.style.left = rnd(2, 96) + "%";
-    f.style.top = rnd(48, 92) + "%";
-    const sz = rnd(2.5, 5.5); f.style.width = f.style.height = sz + "px";
-    f.style.setProperty("--d", rnd(5, 11) + "s");
-    f.style.setProperty("--t", rnd(.9, 2.4) + "s");
-    f.style.setProperty("--dx", rnd(-40, 40) + "px");
-    f.style.setProperty("--dy", rnd(-30, 20) + "px");
-    f.style.animationDelay = `-${rnd(0, 10)}s, -${rnd(0, 3)}s`;
-    fx.appendChild(f);
-  }
-  for (let i = 0; i < 18; i++) {
-    const p = document.createElement("div");
-    p.className = "petal";
-    p.style.left = rnd(55, 100) + "%";             // they blow off the blossom tree
-    p.style.setProperty("--d", rnd(7, 13) + "s");
-    p.style.setProperty("--delay", `-${rnd(0, 13)}s`);
-    p.style.setProperty("--dx", `-${rnd(120, 420)}px`);
-    p.style.setProperty("--r", rnd(240, 900) + "deg");
-    p.style.setProperty("--h", field.clientHeight + "px");
-    p.style.transform = `scale(${rnd(.6, 1.2)})`;
-    fx.appendChild(p);
-  }
-})();
-
 /* ---------- demo wiring ---------- */
-const result = document.getElementById("result");
+const result = document.getElementById("result"), tryRow = document.getElementById("tryRow");
+[0, 1, 2, 3, 4, 5].forEach(i => {
+  const b = document.createElement("button");
+  b.textContent = i ? `${TIERS[i].pts} ${TIERS[i].name}` : "MISS";
+  b.addEventListener("click", () => { result.textContent = ""; walkTo(i); });
+  tryRow.appendChild(b);
+});
 document.getElementById("form").addEventListener("submit", e => {
   e.preventDefault();
-  const r = score(document.getElementById("answer").value);
-  if (!r) return;
-  result.textContent = r.pts ? `${r.name}: ${r.pts} ${r.pts === 1 ? "pt" : "pts"}` : "Not on the list. Juni stays put.";
-  runTo(r.pts);
+  const r = judge(document.getElementById("answer").value); if (!r) return;
+  result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not on the list. Juni sits and waits.";
+  walkTo(r.tier);
 });
-document.querySelectorAll("[data-score]").forEach(b =>
-  b.addEventListener("click", () => { result.textContent = ""; runTo(+b.dataset.score); }));
+new ResizeObserver(() => { cancelAnimationFrame(anim); clearInterval(wag); badge.classList.remove("show"); itemEl.classList.remove("show"); layout(); }).observe(field);
 
-new ResizeObserver(() => { cancelAnimationFrame(anim); layout(); place(startX(), STAND); badge.classList.remove("show"); }).observe(field);
-
-// for the quiz: JuniWalk.walkTo(points) → Promise that resolves when she stops
-window.JuniWalk = { walkTo: runTo, runTo };
+// for the quiz: JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
+window.JuniWalk = { walkTo, TIERS };
+}
 </script>
 </body>
 </html>
