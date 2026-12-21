@@ -187,7 +187,70 @@
   .sum .act { display: grid; gap: 10px; }
   .sum .act button { min-height: 54px; font-size: 15px; letter-spacing: .2em; }
   #sumCopy { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 0 18px rgba(255,111,174,.45); }
-  #sumAgain { background: var(--mint); border-color: var(--mint); color: var(--choc); box-shadow: 0 0 18px rgba(79,209,217,.4); }
+  #sumBoard { background: var(--gold); border-color: var(--gold); color: var(--choc); box-shadow: 0 0 18px rgba(255,211,77,.4); }
+  .wait { text-align: center; font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .16em; line-height: 1.7; color: var(--mint);
+    border: 2px dashed rgba(79,209,217,.4); padding: 12px; }
+  .wait b { color: #fff; font-weight: 400; }
+  .wait.err { color: var(--pink); border-color: rgba(255,111,174,.5); }
+
+  /* ---------- name gate ---------- */
+  .gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
+    background: rgba(18,10,20,.78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .gate[hidden] { display: none; }
+  .gate form { width: min(380px, 100%); display: grid; gap: 14px; padding: 22px; background: var(--choc); border: 4px solid var(--pink);
+    box-shadow: 0 0 0 3px rgba(255,111,174,.25), 6px 6px 0 rgba(0,0,0,.35); animation: sumIn .35s steps(5); }
+  .gate h2 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: 22px; letter-spacing: .06em; color: #fff; text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
+  .gate p { color: var(--pink-soft); font-size: 19px; line-height: 1.2; }
+  .gate input { font-size: 22px; }
+  .gate button { min-height: 52px; background: var(--pink); color: #fff; font-size: 15px; letter-spacing: .2em; }
+
+  /* ---------- leaderboard ---------- */
+  .board .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; text-align: center; }
+  .board .podium div { background: rgba(58,30,44,.75); padding: 10px 4px 8px; border-top: 4px solid; display: grid; gap: 2px; }
+  .board .podium b { font-weight: 400; font-size: 20px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .board .podium span { font-family: "Silkscreen", monospace; font-size: 18px; }
+  .board .podium small { font-family: "Silkscreen", monospace; font-size: 10px; letter-spacing: .2em; color: rgba(255,244,230,.5); }
+  .board .podium .p1 { border-color: var(--gold); padding-top: 22px; } .board .podium .p1 span { color: var(--gold); }
+  .board .podium .p2 { border-color: #d9dbe6; } .board .podium .p2 span { color: #d9dbe6; }
+  .board .podium .p3 { border-color: #d28b5a; } .board .podium .p3 span { color: #d28b5a; }
+  .blist { list-style: none; margin: 0; padding: 0; }
+  .blist > li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 18px 48px; gap: 8px; align-items: center; padding: 10px 6px;
+    border-bottom: 1px solid rgba(255,244,230,.08); cursor: pointer; }
+  .blist > li:hover, .blist > li.open { background: rgba(255,111,174,.08); }
+  .blist > li.me { background: rgba(79,209,217,.1); }
+  .blist .rk { font-family: "Silkscreen", monospace; font-size: 13px; color: rgba(255,244,230,.5); }
+  .blist .nm { font-size: 22px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blist .nm small { font-family: "Silkscreen", monospace; font-size: 9px; letter-spacing: .15em; color: var(--mint); margin-left: 6px; }
+  .blist canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+  .blist .sc { font-family: "Silkscreen", monospace; font-size: 15px; text-align: right; color: var(--gold); }
+  .blist .ans { grid-column: 1 / -1; list-style: none; padding: 4px 0 2px 38px; margin: 0; display: grid; gap: 4px; cursor: default; }
+  .blist .ans li { display: grid; grid-template-columns: minmax(0, 1fr) 16px 40px; gap: 8px; align-items: center; }
+  .blist .ans small { display: block; font-family: "Silkscreen", monospace; font-size: 9px; letter-spacing: .08em; color: rgba(255,244,230,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blist .ans b { display: block; font-weight: 400; font-size: 19px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blist .ans b.miss { color: rgba(255,244,230,.4); }
+  .blist .ans em { font-family: "Silkscreen", monospace; font-style: normal; font-size: 12px; text-align: right; color: var(--mint); }
+  .board .note { font-size: 17px; color: rgba(255,244,230,.5); text-align: center; }
+
+  /* ---------- host dashboard (#host) ---------- */
+  .hostp { display: grid; gap: 12px; padding: 14px; border: 3px solid var(--gold); background: rgba(58,30,44,.6); }
+  .hostp[hidden] { display: none; }
+  .hostp .phase { display: flex; align-items: center; gap: 10px; font-family: "Silkscreen", monospace; }
+  .hostp .phase i { width: 12px; height: 12px; background: var(--pink-soft); }
+  .hostp .phase i.live { background: var(--mint); animation: blink 1s steps(2) infinite; }
+  .hostp .phase i.done { background: var(--gold); }
+  .hostp .phase b { font-weight: 400; font-size: 18px; color: #fff; letter-spacing: .1em; }
+  .hostp .phase span { margin-left: auto; font-size: 11px; color: var(--gold); letter-spacing: .12em; }
+  .hostp .hbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hostp .hbtns button { min-height: 50px; font-size: 13px; background: var(--gold); border-color: var(--gold); color: var(--choc); }
+  .hostp .hbtns button.alt { background: transparent; color: var(--gold); }
+  .hostp .hbtns button[hidden] { display: none; }
+  .hostp .hmsg { font-size: 17px; color: var(--pink-soft); min-height: 1em; }
+  .hostp .finished { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hostp .finished span { font-size: 18px; padding: 2px 8px; background: rgba(24,12,20,.8); border: 1px solid rgba(79,209,217,.4); color: #fff; }
+  body.hosting .board .podium, body.hosting .board section:not(.hostp) { display: none; }
+  body.hosting.reveal .board .podium { display: grid; } body.hosting.reveal .board section:not(.hostp) { display: block; }
+  body.hosting .field, body.hosting .panel { visibility: hidden; }
+  .gate button:disabled { background: rgba(255,111,174,.25); color: rgba(255,244,230,.7); cursor: wait; }
   body.summarized .q { opacity: 0; pointer-events: none; }
 </style>
 <div class="summary" id="summary" hidden role="dialog" aria-label="Journey complete">
@@ -206,9 +269,47 @@
       <ul class="ranks" id="sumRanks"></ul>
     </section>
     <pre id="sumShare"></pre>
-    <div class="act"><button id="sumCopy">COPY RESULT</button><button id="sumAgain">KEEP FETCHING ∞</button></div>
+    <div class="act">
+      <button id="sumCopy">COPY RESULT</button>
+      <div class="wait" id="sumWait">SAVING YOUR RESULTS…</div>
+      <button id="sumBoard" hidden>SEE LEADERBOARD ♛</button>
+    </div>
   </div>
 </div>
+
+<div class="gate" id="gate" hidden>
+  <form id="gateForm" autocomplete="off">
+    <h2>WHO'S PLAYING?</h2>
+    <p>Put your name so it shows on the leaderboard. You get one run: 30 seconds a prompt.</p>
+    <input type="text" id="gateName" maxlength="24" placeholder="your name" required>
+    <button type="submit">LET'S GO ▶</button>
+  </form>
+</div>
+
+<div class="summary board" id="board" hidden role="dialog" aria-label="Leaderboard">
+  <div class="sum">
+    <div class="top"><span class="logo">JUNILAND</span><span class="done" id="boardTitle">LEADERBOARD</span></div>
+    <section class="hostp" id="hostPanel" hidden>
+      <div class="phase"><i id="phaseDot"></i><b id="phaseText">LOBBY</b><span id="hostInfo"></span></div>
+      <div class="hbtns">
+        <button id="hostStart">START GAME ▶</button>
+        <button id="hostClose">TIME'S UP ♛</button>
+        <button id="hostOpen" class="alt">REOPEN</button>
+        <button id="hostReset" class="alt">NEW GAME</button>
+      </div>
+      <p class="hmsg" id="hostMsg"></p>
+      <div class="finished" id="finished"></div>
+    </section>
+    <div class="podium" id="podium"></div>
+    <section>
+      <h3>EVERYONE<span>TAP A NAME FOR THEIR ANSWERS</span></h3>
+      <ol class="blist" id="blist"></ol>
+    </section>
+    <p class="note" id="boardNote"></p>
+    <div class="act"><button id="boardMine" hidden>MY SCORECARD</button></div>
+  </div>
+</div>
+
 
 <style>
   .panel { width: min(960px, 100%); display: grid; gap: 14px; padding: 18px;
@@ -591,7 +692,7 @@ function record(pts, info) {
   countUp($("score"), before, game.total, v => v);
   countUp($("dist"), before * 10, game.total * 10, v => v.toLocaleString() + "m");
   drawHud();
-  if (game.results.length === PROMPTS) setTimeout(showSummary, 1700);
+  if (game.results.length === PROMPTS) { submitResults(); setTimeout(showSummary, 1700); }
 }
 // one prompt at a time: a new answer waits for her to finish sitting
 let busy = false;
@@ -719,13 +820,7 @@ $("sumCopy").addEventListener("click", async () => {
   catch (e) { const r = document.createRange(); r.selectNodeContents($("sumShare")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "SELECTED: COPY IT"; }
   setTimeout(() => b.textContent = "COPY RESULT", 1800);
 });
-$("sumAgain").addEventListener("click", () => {
-  ensureAudio();
-  $("summary").hidden = true; document.body.classList.remove("summarized", "running");
-  newGame(); pose("run", STAND); place(START); itemEl.classList.remove("show");
-  field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
-  startTimer();
-});
+
 drawHud();
 
 /* ---------- 30-second countdown, like Krillion's ---------- */
@@ -754,9 +849,7 @@ function timeUp() {                               // whatever is typed gets judg
   play(r.tier, { answer: r.name, typed, timeout: true });
 }
 
-startTimer();
-// after a finished game, the clock starts again as soon as they start typing
-document.getElementById("answer").addEventListener("focus", () => { if (!tId && !busy && $("summary").hidden) startTimer(); });
+// the clock starts once they've entered their name (see boot below)
 
 /* ---------- demo wiring ---------- */
 const result = document.getElementById("result"), tryRow = document.getElementById("tryRow");
@@ -797,10 +890,213 @@ if (window.visualViewport) {
   visualViewport.addEventListener("resize", lift); visualViewport.addEventListener("scroll", lift);
 }
 
+/* ---------- results storage: the artifact's shared db; falls back to this device when there is none ---------- */
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+const Store = {
+  mode: "local", db: null, user: null, myId: null, host: false,
+  async init() {
+    const use = window.claude?.use;
+    if (use) {
+      [this.db, this.user] = await Promise.all([withTimeout(use("db"), 9000), withTimeout(use("user"), 9000)]);
+      if (this.db && this.user) {
+        this.mode = "db";
+        this.myId = await this.user.id();
+        this.host = (await this.user.isOwner()) ?? false;
+        return;
+      }
+    }
+    this.mode = "local";
+    try { this.myId = localStorage.getItem("juni-id") || ("p" + Math.random().toString(36).slice(2, 10)); localStorage.setItem("juni-id", this.myId); }
+    catch (e) { this.myId = "p" + Math.random().toString(36).slice(2, 10); }
+    this.host = location.hash === "#host";
+  },
+  _local(key, val) {
+    try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; }
+  },
+  async mine() {
+    if (this.mode === "db") { const snap = await this.db.doc("results/" + this.myId).get(); return snap.exists ? snap.data() : null; }
+    return (this._local("juni-results") || {})[this.myId] || null;
+  },
+  async submit(rec) {
+    if (this.mode === "db") return this.db.doc("results/" + this.myId).set(rec);
+    const all = this._local("juni-results") || {}; all[this.myId] = rec; this._local("juni-results", all);
+    dispatchEvent(new Event("juni-local"));
+  },
+  onResults(cb) {
+    if (this.mode === "db") return this.db.collection("results").onSnapshot(snap => cb(snap.docs.map(d => d.data())), () => {});
+    const run = () => cb(Object.values(this._local("juni-results") || {}));
+    run(); addEventListener("storage", run); addEventListener("juni-local", run);
+  },
+  onState(cb) {
+    if (this.mode === "db") return this.db.doc("state/game").onSnapshot(snap => cb(snap.exists ? snap.data() : {}), () => cb({}));
+    const run = () => cb(this._local("juni-state") || {});
+    run(); addEventListener("storage", run); addEventListener("juni-local", run);
+  },
+  async clearResults(ids) {
+    if (this.mode === "db") { for (const id of ids) await this.db.doc("results/" + id).delete(); return; }
+    this._local("juni-results", {}); dispatchEvent(new Event("juni-local"));
+  },
+  async setState(st) {
+    if (this.mode === "db") return this.db.doc("state/game").set(st);
+    this._local("juni-state", st); dispatchEvent(new Event("juni-local"));
+  },
+};
+
+let playerName = "", everyone = [], gameState = {}, submitted = false;
+const HOSTING = location.hash === "#host";
+const phase = () => gameState.phase || (gameState.closed ? "done" : "lobby");
+try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
+
+async function submitResults() {
+  const rec = { id: Store.myId, name: playerName.slice(0, 24) || "Guest", total: game.total, at: Date.now(),
+    results: game.results.map(r => ({ tier: r.tier, pts: r.pts, answer: r.answer || null, typed: (r.typed || "").slice(0, 60), timeout: !!r.timeout })) };
+  try { await Store.submit(rec); submitted = true; }
+  catch (e) { submitted = false; $("sumWait").classList.add("err"); $("sumWait").textContent = "COULDN'T SAVE YOUR RESULTS. CHECK YOU'RE SIGNED IN, THEN SHOW THE HOST THIS SCREEN."; return; }
+  drawWait();
+}
+function drawWait() {
+  const w = $("sumWait"); if (w.classList.contains("err")) return;
+  if (!submitted) { w.textContent = "SAVING YOUR RESULTS…"; return; }
+  const n = everyone.length;
+  if ((phase() === "done")) { w.innerHTML = `TIME'S UP! <b>${n}</b> ${n === 1 ? "PLAYER" : "PLAYERS"} ON THE BOARD`; $("sumBoard").hidden = false; }
+  else { w.innerHTML = `✓ RESULTS SUBMITTED<br><b>${n}</b> ${n === 1 ? "PLAYER HAS" : "PLAYERS HAVE"} FINISHED.<br>THE LEADERBOARD OPENS WHEN THE HOST CALLS TIME.`; $("sumBoard").hidden = true; }
+}
+
+function ranked() {
+  return [...everyone].filter(r => r && Array.isArray(r.results)).sort((a, b) => b.total - a.total || a.at - b.at);
+}
+function rankOf(total) { return RANKS.find(([min]) => total >= min); }
+function showBoard() { renderBoard(); $("board").hidden = false; $("board").scrollTop = 0; $("summary").hidden = true; }
+function renderBoard() {
+  const rows = ranked();
+  const pod = $("podium"); pod.innerHTML = "";
+  [1, 0, 2].forEach(i => {
+    const r = rows[i]; if (!r) { pod.appendChild(document.createElement("i")); return; }
+    const d = document.createElement("div"); d.className = "p" + (i + 1);
+    const sm = document.createElement("small"); sm.textContent = ["1ST", "2ND", "3RD"][i];
+    const nm = document.createElement("b"); nm.textContent = r.name;
+    const sc = document.createElement("span"); sc.textContent = r.total;
+    d.append(sm, nm, sc); pod.appendChild(d);
+  });
+  const ol = $("blist"); ol.innerHTML = "";
+  rows.forEach((r, i) => {
+    const li = document.createElement("li"); if (r.id === Store.myId) li.classList.add("me");
+    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = "#" + (i + 1);
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+    if (r.id === Store.myId) { const y = document.createElement("small"); y.textContent = "YOU"; nm.appendChild(y); }
+    const ic = document.createElement("span"); ic.appendChild(iconCanvas(rankOf(r.total)[2]));
+    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.total;
+    li.append(rk, nm, ic, sc);
+    li.addEventListener("click", e => {
+      if (e.target.closest(".ans")) return;
+      const open = li.classList.toggle("open");
+      li.querySelector(".ans")?.remove();
+      if (!open) return;
+      const ans = document.createElement("ol"); ans.className = "ans";
+      r.results.forEach((x, qi) => {
+        const a = document.createElement("li");
+        const t = document.createElement("div");
+        const q = document.createElement("small"); q.textContent = (QUESTIONS[qi]?.q || "").replace(/^Name (a|an) /i, "").replace(/\s*\(.*\)$/, "");
+        const b = document.createElement("b"); b.textContent = x.tier ? x.answer : (x.typed ? x.typed + ": not on the list" : "no answer"); if (!x.tier) b.className = "miss";
+        t.append(q, b);
+        const i2 = document.createElement("span"); if (x.tier && TIERS[x.tier]) i2.appendChild(iconCanvas(TIERS[x.tier].icon));
+        const em = document.createElement("em"); em.textContent = x.tier ? "+" + x.pts : "0";
+        a.append(t, i2, em); ans.appendChild(a);
+      });
+      li.appendChild(ans);
+    });
+    ol.appendChild(li);
+  });
+  $("boardNote").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "player" : "players"} · ${Store.mode === "db" ? "live results" : "results saved on this device"}` : "No results yet.";
+  $("boardMine").hidden = !submitted || HOSTING;
+}
+$("sumBoard").addEventListener("click", showBoard);
+$("boardMine").addEventListener("click", () => { $("board").hidden = true; $("summary").hidden = false; });
+
+// host dashboard: start the game, call time (reveals the board), reopen, or wipe for a new game
+const setPhase = async ph => {
+  $("hostMsg").textContent = "";
+  try { await Store.setState({ phase: ph, at: Date.now() }); }
+  catch (e) { $("hostMsg").textContent = "Couldn't change the game: only the page's owner can run it."; }
+};
+$("hostStart").addEventListener("click", () => setPhase("live"));
+$("hostClose").addEventListener("click", () => setPhase("done"));
+$("hostOpen").addEventListener("click", () => setPhase("live"));
+let resetArmed = 0;
+$("hostReset").addEventListener("click", async () => {
+  if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); $("hostReset").textContent = "TAP AGAIN TO WIPE"; setTimeout(() => $("hostReset").textContent = "NEW GAME", 4000); return; }
+  resetArmed = 0; $("hostReset").textContent = "NEW GAME";
+  try { await Store.clearResults(everyone.map(r => r.id).filter(Boolean)); await Store.setState({ phase: "lobby", at: Date.now() }); $("hostMsg").textContent = "Cleared. Everyone can play a fresh game."; }
+  catch (e) { $("hostMsg").textContent = "Couldn't clear the results: only the page's owner can."; }
+});
+function drawHost() {
+  if (!HOSTING) return;
+  const ph = phase();
+  $("phaseText").textContent = { lobby: "LOBBY: GUESTS ARE WAITING", live: "GAME IS LIVE", done: "TIME'S UP: BOARD REVEALED" }[ph];
+  $("phaseDot").className = ph;
+  $("hostInfo").textContent = `${everyone.length} FINISHED`;
+  $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live"; $("hostOpen").hidden = ph !== "done";
+  const fin = $("finished"); fin.innerHTML = "";
+  ranked().forEach(r => { const t = document.createElement("span"); t.textContent = r.name; fin.appendChild(t); });
+  document.body.classList.toggle("reveal", ph === "done");
+  $("boardTitle").textContent = ph === "done" ? "LEADERBOARD" : "HOST";
+  if (!$("board").hidden) renderBoard();
+}
+function drawGate() {
+  const b = $("gateForm").querySelector("button");
+  const waiting = phase() === "lobby";
+  b.disabled = waiting;
+  b.textContent = waiting ? "WAITING FOR THE HOST…" : "LET'S GO ▶";
+  if (phase() === "done" && !$("gate").hidden && !HOSTING) { $("gate").hidden = true; showBoard(); }
+}
+
+/* ---------- boot: name first, one run per person ---------- */
+function restore(rec) {
+  game.total = rec.total; game.results = rec.results.map(r => ({ ...r }));
+  $("score").textContent = rec.total; $("dist").textContent = (rec.total * 10).toLocaleString() + "m";
+  drawHud();
+}
+$("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("gateName").value.trim(); if (!n) return;
+  playerName = n.slice(0, 24);
+  try { localStorage.setItem("juni-name", playerName); } catch (er) {}
+  ensureAudio();
+  if (phase() !== "live") { drawGate(); return; }
+  $("gate").hidden = true;
+  startTimer();
+});
+(async () => {
+  await Store.init();
+  Store.onResults(rows => { everyone = rows; drawWait(); drawHost(); if (!$("board").hidden) renderBoard(); });
+  Store.onState(st => {
+    const wasClosed = phase() === "done"; gameState = st || {};
+    drawGate();
+    drawWait(); drawHost();
+    // when the host calls time, finished players are taken to the board
+    if ((phase() === "done") && !wasClosed && submitted && !$("summary").hidden) showBoard();
+  });
+  if (HOSTING) {                               // the host link: dashboard + board, no game
+    document.body.classList.add("hosting"); $("hostPanel").hidden = false;
+    if (Store.mode !== "db") $("hostMsg").textContent = "Not connected to shared results: this only sees games played on this device.";
+    showBoard(); drawHost(); return;
+  }
+  const mine = await Store.mine().catch(() => null);
+  if (mine) {                                  // already played: straight to their scorecard
+    submitted = true; playerName = mine.name; restore(mine);
+    showSummary();
+    return;
+  }
+  if (phase() === "done") { showBoard(); return; }
+  $("gateName").value = playerName;
+  $("gate").hidden = false; drawGate();
+  setTimeout(() => $("gateName").focus(), 50);
+})();
+
 // for the quiz: call JuniWalk.unlockAudio() inside the answer's submit handler, then
 // JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
 // JuniWalk.play(tier) does the same and also adds it to the score card; JuniWalk.game holds the totals
-window.JuniWalk = { walkTo, play, game, TIERS, QUESTIONS, judge, showSummary, unlockAudio: ensureAudio };
+window.JuniWalk = { walkTo, play, game, TIERS, QUESTIONS, judge, showSummary, showBoard, Store, unlockAudio: ensureAudio };
 }
 </script>
 </body>
