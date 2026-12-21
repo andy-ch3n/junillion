@@ -15,22 +15,40 @@
   h1 { margin: 0; font-size: 1.4rem; }
   .sub { margin: 0; color: #6b6660; font-size: .95rem; text-align: center; }
 
-  /* ---------- the field (a real photo of the dog park) ---------- */
+  /* ---------- the meadow (painted by assets/paint_meadow.py) ---------- */
   .field {
     width: min(960px, 100%); aspect-ratio: 1300 / 743; position: relative;
     border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.12);
     background: url("{{BG}}") center / cover no-repeat;
   }
-  /* a soft late-afternoon vignette so Juni pops */
-  .field::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse at 40% 70%, transparent 55%, rgba(0,0,0,.18));
+  .front-grass {
+    position: absolute; left: 0; right: 0; top: 83.45%; height: 6.53%; z-index: 3; pointer-events: none;
+    background: url("{{FG}}") 0 0 / 100% 100% no-repeat;
   }
+  .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  .firefly {
+    position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    background: #fff6c8; box-shadow: 0 0 6px 3px rgba(255,226,140,.75), 0 0 14px 6px rgba(255,200,120,.35);
+    animation: drift var(--d) ease-in-out infinite alternate, twinkle var(--t) ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translate(0,0); } to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes twinkle { from { opacity: .15; } to { opacity: 1; } }
+  .petal {
+    position: absolute; top: -12px; width: 9px; height: 6px; border-radius: 60% 10% 60% 10%;
+    background: linear-gradient(135deg, #ffe4ee, #f6a3c3);
+    animation: fall var(--d) linear infinite; animation-delay: var(--delay);
+  }
+  @keyframes fall {
+    0%   { transform: translate(0, 0) rotate(0); opacity: 0; }
+    10%  { opacity: .95; }
+    100% { transform: translate(var(--dx), calc(var(--h) + 20px)) rotate(var(--r)); opacity: .9; }
+  }
+  @media (prefers-reduced-motion: reduce) { .firefly, .petal { animation: none; } .petal { display: none; } }
 
   .marker {
     position: absolute; transform: translateX(-50%);
-    font-size: clamp(.62rem, 1.5vw, .8rem); font-weight: 700; color: #fff;
-    background: rgba(0,0,0,.28); backdrop-filter: blur(2px);
+    font-size: clamp(.62rem, 1.5vw, .8rem); font-weight: 700; color: #fff; z-index: 3;
+    background: rgba(48,30,70,.38); backdrop-filter: blur(2px);
     padding: 2px 8px; border-radius: 999px; white-space: nowrap;
     transition: background .3s;
   }
@@ -44,10 +62,12 @@
   .juni .sprite {
     width: 100%; height: 100%;
     background: url("{{SPRITE}}") 0 0 / 900% 100% no-repeat;
+    /* warm her up to match the sunset, with a soft golden rim light */
+    filter: sepia(.12) saturate(1.08) brightness(1.03) drop-shadow(0 -1px 1.5px rgba(255,205,160,.7)) drop-shadow(1px 0 2px rgba(255,180,150,.35));
   }
   .juni .shadow {
     position: absolute; left: 22%; right: 14%; bottom: 13%; height: 9%;
-    background: radial-gradient(ellipse at 55% 50%, rgba(20,40,10,.55), transparent 70%);
+    background: radial-gradient(ellipse at 45% 50%, rgba(40,30,60,.5), transparent 70%);
     filter: blur(2px); z-index: -1;
   }
 
@@ -75,10 +95,12 @@
 <body>
 
 <h1>Juni's run</h1>
-<p class="sub">The rarer the answer, the farther Juni runs across the field.</p>
+<p class="sub">The rarer the answer, the farther Juni runs across the meadow.</p>
 
 <div class="field" id="field">
   <div class="juni" id="juni"><div class="shadow"></div><div class="sprite" id="sprite"></div></div>
+  <div class="front-grass"></div>
+  <div class="fx" id="fx"></div>
   <div class="badge" id="badge"></div>
 </div>
 
@@ -149,7 +171,7 @@ let x = 0, anim = null;
 const W = () => field.clientWidth, H = () => field.clientHeight;
 const juniW = () => W() * 0.19;                  // about how big she is that close to the camera
 const juniH = () => juniW() * CELL_H / CELL_W;
-const groundY = () => H() * 0.86;                // the strip of lawn she runs along
+const groundY = () => H() * 0.868;               // the strip of lawn she runs along
 const startX = () => -juniW() * 0.08;
 const xFor = pts => startX() + (W() - juniW() * 0.96 - startX()) * (pts / MAX_PTS);
 const noseX = px => px + juniW() * NOSE;
@@ -218,6 +240,37 @@ function showBadge(text, left) {
   badge.style.top = (groundY() - juniH() * FEET - 40) + "px";
   requestAnimationFrame(() => badge.classList.add("show"));
 }
+
+/* ---------- fireflies + drifting blossom petals ---------- */
+(function ambience() {
+  const fx = document.getElementById("fx");
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 26; i++) {
+    const f = document.createElement("div");
+    f.className = "firefly";
+    f.style.left = rnd(2, 96) + "%";
+    f.style.top = rnd(48, 92) + "%";
+    const sz = rnd(2.5, 5.5); f.style.width = f.style.height = sz + "px";
+    f.style.setProperty("--d", rnd(5, 11) + "s");
+    f.style.setProperty("--t", rnd(.9, 2.4) + "s");
+    f.style.setProperty("--dx", rnd(-40, 40) + "px");
+    f.style.setProperty("--dy", rnd(-30, 20) + "px");
+    f.style.animationDelay = `-${rnd(0, 10)}s, -${rnd(0, 3)}s`;
+    fx.appendChild(f);
+  }
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("div");
+    p.className = "petal";
+    p.style.left = rnd(55, 100) + "%";             // they blow off the blossom tree
+    p.style.setProperty("--d", rnd(7, 13) + "s");
+    p.style.setProperty("--delay", `-${rnd(0, 13)}s`);
+    p.style.setProperty("--dx", `-${rnd(120, 420)}px`);
+    p.style.setProperty("--r", rnd(240, 900) + "deg");
+    p.style.setProperty("--h", field.clientHeight + "px");
+    p.style.transform = `scale(${rnd(.6, 1.2)})`;
+    fx.appendChild(p);
+  }
+})();
 
 /* ---------- demo wiring ---------- */
 const result = document.getElementById("result");
