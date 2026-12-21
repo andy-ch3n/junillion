@@ -430,20 +430,35 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
   return d[a.length][b.length];
 }
+// filler words people add or drop: "Ayer Coffee" = Ayer, "Maru" = Maru Coffee, "Office" = The Office
+const FILLER = new Set(["the", "a", "an", "cafe", "coffee", "restaurant", "bakery", "kitchen", "eatery", "co", "company",
+  "market", "supermarket", "marketplace", "foods", "shop", "house", "bar", "and"]);
+const coreWords = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "")
+  .split(/[^a-z0-9]+/).filter(w => w && !FILLER.has(w));
+const core = s => coreWords(s).join("");
 const INDEX = QUESTIONS.map(Q => {
-  const exact = new Map(), list = [];
+  const exact = new Map(), loose = new Map(), list = [];
   for (const [name, tier, alts] of Q.answers) for (const n of [name, ...alts]) {
     const k = norm(n); if (!k) continue;
     if (!exact.has(k) || exact.get(k).tier < tier) exact.set(k, { tier, name });
+    const c = core(n);
+    if (c.length >= 3 && (!loose.has(c) || loose.get(c).tier < tier)) loose.set(c, { tier, name });
     list.push([k, tier, name]);
   }
-  return { exact, list };
+  return { exact, loose, list };
 });
 let cur = 0;                                     // which question is on screen
 function judge(guess, qi = cur) {
   const g = norm(guess); if (!g) return null;
   const I = INDEX[qi];
   if (I.exact.has(g)) return I.exact.get(g);
+  const words = coreWords(guess), c = words.join("");
+  if (c.length >= 3 && I.loose.has(c)) return I.loose.get(c);
+  // extra words on the end: "Tokyo Japan", "Din Tai Fung Irvine", "Taylor Swift concert"
+  for (let n = words.length - 1; n >= 1; n--) {
+    const pre = words.slice(0, n).join("");
+    if (pre.length >= 4 && I.loose.has(pre)) return I.loose.get(pre);
+  }
   let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
   for (const [k, tier, name] of I.list) {
     const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : 2;
