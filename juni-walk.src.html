@@ -1076,7 +1076,8 @@ let playerName = "", everyone = [], gameState = {}, submitted = false;
 let seenState = false;
 const HOSTING = location.hash === "#host";
 // no host needed to start: until the host ends the game, it's live ("lobby" is treated as live)
-const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : "live";
+// host controls are off for now: the game is always open, whatever the host state says
+const phase = () => "live";
 try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
 
 async function submitResults() {
