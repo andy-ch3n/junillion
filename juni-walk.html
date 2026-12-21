@@ -340,6 +340,13 @@
   input { flex: 1 1 240px; font: inherit; font-size: 22px; color: var(--cream); background: var(--choc);
     border: 3px solid rgba(255,182,214,.45); padding: 8px 12px; }
   input:focus { outline: none; border-color: var(--pink); }
+  input.nope { border-color: var(--pink) !important; animation: nope .32s steps(4); }
+  @keyframes nope { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+  .tried { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
+  .tried:empty { display: none; }
+  .tried span { font-size: 18px; padding: 1px 8px; color: rgba(255,244,230,.6); text-decoration: line-through; text-decoration-color: var(--pink);
+    background: rgba(24,12,20,.6); border: 1px solid rgba(255,111,174,.35); }
+  .tried b { font-family: "Silkscreen", monospace; font-weight: 400; font-size: 10px; letter-spacing: .15em; color: var(--pink); align-self: center; }
   .timer { flex: none; position: relative; width: 48px; height: 48px; align-self: center; }
   .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .timer circle { fill: rgba(24,12,20,.7); stroke-width: 4; }
@@ -402,6 +409,7 @@
     <input type="text" id="answer" placeholder="type an answer…">
     <button type="submit">FETCH!</button>
   </form>
+  <div class="tried" id="tried" aria-live="polite"></div>
   <div class="row" id="tryRow"><span>try a tier:</span></div>
   <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button></div>
   <div class="result" id="result"></div>
@@ -468,6 +476,12 @@ function judge(guess, qi = cur) {
     const pre = norm(raw.slice(0, n).join(" "));
     if (pre.length >= 4 && I.exact.has(pre)) return I.exact.get(pre);
   }
+  // the start of a name: "tokyo rev" → Tokyo Revengers, "chance the" → Chance the Rapper (only if just one answer fits)
+  if (g.length >= 4) {
+    const hits = new Map();
+    for (const [k, tier, name] of I.list) if (k.startsWith(g)) hits.set(name, tier);
+    if (hits.size === 1) { const [[name, tier]] = hits; return { tier, name }; }
+  }
   let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
   for (const [k, tier, name] of I.list) {
     const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : 2;
@@ -518,6 +532,7 @@ const SFX = {
   checkpoint(i) { const f = [988, 1175, 1319, 1568, 1760][i - 1] || 1319; tone(f, 0, .07); tone(f * 1.5, .07, .16); },
   step() { tone(140, 0, .035, { type: "triangle", vol: .05, slide: -60 }); },
   tick() { tone(880, 0, .05, { vol: .045 }); },
+  nope() { tone(180, 0, .12, { type: "square", vol: .05 }); tone(140, .1, .16, { type: "square", vol: .05 }); },
   whoosh() { tone(220, 0, .28, { type: "triangle", vol: .06, slide: 700 }); tone(1320, .3, .09, { vol: .04 }); tone(1760, .38, .12, { vol: .04 }); },
   buzz() { tone(196, 0, .35, { type: "sawtooth", vol: .05, slide: -40 }); },
   go() { tone(392, 0, .08); tone(523, .08, .08); tone(784, .16, .14); },
@@ -772,7 +787,7 @@ async function play(tier, info = {}) {
     }, 380);
     setTimeout(() => {                         // band clearing: the next question slides in
       document.body.classList.remove("running");
-      busy = false; drawHud();
+      busy = false; drawHud(); $("tried").innerHTML = "";
       const q = $("q"); q.classList.remove("enter"); void q.offsetWidth; q.classList.add("enter");
       startTimer();
       if (!MOBILE) $("answer").focus();
@@ -930,9 +945,21 @@ testMode(); addEventListener("hashchange", testMode);
 });
 document.getElementById("form").addEventListener("submit", e => {
   e.preventDefault(); ensureAudio();
-  const typed = document.getElementById("answer").value.trim();
+  if (busy) return;
+  const input = document.getElementById("answer");
+  const typed = input.value.trim();
   const r = judge(typed); if (!r) return;
-  result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not on the list. Juni sits and waits.";
+  if (!r.tier && !QUESTIONS[cur].exact) {          // not on the list: keep guessing until the clock runs out
+    SFX.nope();
+    input.classList.remove("nope"); void input.offsetWidth; input.classList.add("nope");
+    const tried = $("tried");
+    if (!tried.childElementCount) { const l = document.createElement("b"); l.textContent = "NOT ON THE LIST:"; tried.appendChild(l); }
+    const t = document.createElement("span"); t.textContent = typed.slice(0, 40); tried.appendChild(t);
+    result.textContent = "Not on the list. Keep guessing!";
+    input.select();
+    return;
+  }
+  result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not quite.";
   play(r.tier, { answer: r.name, typed });
   document.getElementById("answer").value = "";
 });
