@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>Juni's journey</title>
 <meta name="claude:search" content="Pixel-art points reveal for a wedding trivia game: a pixel dog made from real video frames gallops across a pixel sunset meadow, stops at a scoring tier and sits. Rarer answers send her farther, from Kibble 10 to a Golden Bone, One in a Junillion, 100. Retro game score screen.">
 <style>
@@ -334,6 +334,11 @@
 
 
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
+  img, canvas, svg, video { max-width: 100%; }
+  .q, .suggest, .tried span, .badge, .item, #summary, #board, .gate { overflow-wrap: anywhere; }
+  .panel > *, form > *, .act > *, .row > * { min-width: 0; }
+  .panel { grid-template-columns: minmax(0, 1fr); }
   .panel { width: min(960px, 100%); display: grid; gap: 14px; padding: 18px;
     background: rgba(58,30,44,.7); border: 3px solid var(--mint); box-shadow: 0 0 16px rgba(79,209,217,.25); }
   .q { font-family: "Silkscreen", monospace; font-size: clamp(14px, 2vw, 18px); letter-spacing: .04em; transition: opacity .3s, transform .3s; }
@@ -392,9 +397,10 @@
     .badge { font-size: 14px; top: 24%; background: rgba(36,18,28,.82); }
     .tier { font-size: 10px; }
 
-    .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; width: 100%; padding: 0 12px calc(12px + env(safe-area-inset-bottom));
-      background: none; border: 0; box-shadow: none; gap: 8px; transition: transform .15s; }
-    .q { position: fixed; left: 12px; right: 12px; top: calc(78px + env(safe-area-inset-top)); z-index: 9;
+    .panel { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 10; width: 100%; max-width: 100%;
+      padding: 0 max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: none; border: 0; box-shadow: none; gap: 8px; }
+    .q { position: fixed; left: 16px; right: 16px; top: calc(var(--vvtop, 0px) + 78px + env(safe-area-inset-top)); z-index: 9; max-width: calc(100% - 32px);
       font-size: 18px; line-height: 1.35; padding: 14px 16px 16px; color: #fff;
       background: rgba(24,12,20,.58); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
       border: 2px solid rgba(255,182,214,.3); box-shadow: 4px 4px 0 rgba(0,0,0,.25); }
@@ -409,10 +415,30 @@
     .row button { flex: none; font-size: 11px; padding: 6px 9px; min-height: 36px;
       background: rgba(24,12,20,.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
     .result { display: none; }
+    .hp { min-width: 0; }
+    .hud { padding-left: 16px; padding-right: 16px; }
+    /* keyboard open: keep the score bar and the question in the strip above the keys */
+    .field { transform: translateY(var(--vvtop, 0px)); }
+    /* the score square takes the question card's spot while it shows */
+    .badge { top: calc(96px + env(safe-area-inset-top)); max-width: calc(100% - 32px); }
+    body.scoring .q { opacity: 0 !important; visibility: hidden; animation: none !important; pointer-events: none; }
+    body.kb .row { display: none; }
+    body.kb .hp { font-size: 10px; }
+    /* keyboard open: the question sits right on top of the answer box, so it shows wherever the phone scrolls */
+    body.kb .q { position: static; max-width: 100%; font-size: 15px; padding: 10px 12px 11px; opacity: 1; transform: none; }
+    body.kb.scoring .q { visibility: hidden; }
+    .kbscore { display: none; }
+    body.kb .kbscore { display: block; float: right; font-family: "Silkscreen", monospace; font-weight: 400; font-size: 10px; letter-spacing: .2em; color: var(--pink-soft); margin-top: -1.9em; }
+    body.kb .kbscore i { font-style: normal; font-size: 18px; color: var(--pink); letter-spacing: .05em; }
+    body.kb .field { transform: none; }
+    body.kb .q em { font-size: .95em; }
+  }
+  @media (max-width: 640px) and (max-height: 560px) {
+    .q { font-size: 15px; padding: 10px 12px 11px; }
   }
 </style>
 <div class="panel">
-  <div class="q" id="q"><small id="qlabel">PROMPT 1</small><span id="qtext"></span><em id="qhint"></em></div>
+  <div class="q" id="q"><small id="qlabel">PROMPT 1</small><b class="kbscore">SCORE <i id="kbScore">0</i></b><span id="qtext"></span><em id="qhint"></em></div>
   <form id="form" autocomplete="off">
     <div class="timer" id="timer" aria-label="seconds left">
       <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="track"/><circle cx="22" cy="22" r="19" class="ring" id="ring"/></svg>
@@ -659,12 +685,12 @@ function placeItem() {
 function showBadge(html, cls) {
   badge.className = "badge " + (cls || "");
   badge.innerHTML = html;
-  requestAnimationFrame(() => badge.classList.add("show"));
+  requestAnimationFrame(() => { badge.classList.add("show"); document.body.classList.add("scoring"); });
 }
 
 function walkTo(tier) {
   cancelAnimationFrame(anim); clearInterval(wag);
-  badge.classList.remove("show");
+  badge.classList.remove("show"); document.body.classList.remove("scoring");
   field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit"));
   itemEl.classList.remove("show");
   field.querySelectorAll(".tier").forEach(t => t.classList.remove("passed"));
@@ -793,7 +819,7 @@ async function play(tier, info = {}) {
     w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
     SFX.whoosh();
     setTimeout(() => {                         // fully covered: reset the meadow behind the band
-      badge.classList.remove("show"); itemEl.classList.remove("show"); clearInterval(wag);
+      badge.classList.remove("show"); document.body.classList.remove("scoring"); itemEl.classList.remove("show"); clearInterval(wag);
       field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
       pose("run", STAND); place(START);
       $("result").textContent = "";
@@ -906,7 +932,7 @@ function showSummary() {
   $("sumShare").textContent = `Juniland 🐾 ${game.total}/${max}\n${game.results.map(r => EMOJI[r.tier]).join("")}\n${me[1]} · ${dist}m`;
   $("summary").hidden = false; $("summary").scrollTop = 0;
   document.body.classList.add("summarized");
-  badge.classList.remove("show");
+  badge.classList.remove("show"); document.body.classList.remove("scoring");
   SFX.sit(5);
 }
 $("sumCopy").addEventListener("click", async () => {
@@ -1009,10 +1035,17 @@ new ResizeObserver(() => { layout(); if (itemEl.classList.contains("show")) plac
 // phones: keep the answer bar above the on-screen keyboard
 const panel = document.querySelector(".panel");
 if (window.visualViewport) {
+  const root = document.documentElement;
+  new MutationObserver(() => { $("kbScore").textContent = $("score").textContent; }).observe($("score"), { childList: true, characterData: true, subtree: true });
   const lift = () => {
-    const kb = MOBILE ? Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) : 0;
-    panel.style.transform = kb ? `translateY(${-kb}px)` : "";
+    const vv = visualViewport;
+    const kb = MOBILE ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+    root.style.setProperty("--kb", kb + "px");
+    root.style.setProperty("--vvtop", (MOBILE ? Math.round(vv.offsetTop) : 0) + "px");
+    document.body.classList.toggle("kb", kb > 80);
   };
+  // iPhones scroll the page up when the keyboard opens; put it back so the top bar stays in view
+  $("answer").addEventListener("focus", () => { if (MOBILE) [60, 250, 500].forEach(t => setTimeout(() => { scrollTo(0, 0); lift(); }, t)); });
   visualViewport.addEventListener("resize", lift); visualViewport.addEventListener("scroll", lift);
 }
 
