@@ -333,6 +333,8 @@
   .q small { display: block; font-size: .62em; letter-spacing: .32em; color: var(--pink); margin-bottom: .5em; }
   .q em { display: block; font-family: "VT323", monospace; font-style: normal; font-size: 1.05em; letter-spacing: .04em; color: var(--pink-soft); margin-top: .35em; }
   .q em:empty { display: none; }
+  body.nojuni h1, body.nojuni .sub { visibility: hidden; }
+  body.nojuni .tier { visibility: hidden; }
   #tryRow { display: none; } body.test #tryRow { display: flex; }
   form { display: flex; gap: 8px; flex-wrap: wrap; }
   input { flex: 1 1 240px; font: inherit; font-size: 22px; color: var(--cream); background: var(--choc);
@@ -416,6 +418,7 @@ const TIERS = [
   { pts: 60,  name: "PUP CUP",     icon: "cup" },
   { pts: 85,  name: "BURIED BONE", icon: "dig" },
   { pts: 100, name: "GOLDEN BONE", icon: "gold", title: "ONE IN A JUNILLION" },
+  { pts: 150, name: "TOP DOG", icon: "gold", title: "BONUS · SPELLED IT RIGHT" },   // 6: the final bonus question
 ];
 const MAX = 100;
 
@@ -451,6 +454,7 @@ let cur = 0;                                     // which question is on screen
 function judge(guess, qi = cur) {
   const g = norm(guess); if (!g) return null;
   const I = INDEX[qi];
+  if (QUESTIONS[qi].exact) return I.exact.get(g) || { tier: 0, name: null };   // one right answer, spelled exactly
   if (I.exact.has(g)) return I.exact.get(g);
   const words = coreWords(guess), c = words.join("");
   if (c.length >= 3 && I.loose.has(c)) return I.loose.get(c);
@@ -562,7 +566,7 @@ function layout() {
   grass.style.top = (206 * S) + "px"; grass.style.height = (17 * S) + "px";
   field.querySelectorAll(".tier").forEach(t => t.remove());
   TIERS.forEach((t, i) => {
-    if (!t) return;
+    if (!t || t.pts > MAX) return;
     const el = document.createElement("div"); el.className = "tier"; el.dataset.tier = i;
     el.textContent = t.pts;
     el.style.left = Math.min(ART_W - 10, sitCenter(xFor(t.pts))) * S + "px";
@@ -641,7 +645,7 @@ function walkTo(tier) {
     showBadge("<b>0</b>NO SCENT<i>not on the list</i>", "miss");
     return Promise.resolve(0);
   }
-  const dist = xFor(T.pts) - START;
+  const dist = xFor(Math.min(T.pts, MAX)) - START;
   const stride = 62;                             // art px per gallop cycle
   const totalFrames = Math.max(1, Math.round(dist / stride)) * RUN.frames;
   const dur = Math.max(700, dist / 190 * 1000 + 300);
@@ -695,19 +699,29 @@ for (let i = 0; i < 16; i++) {
 
 /* ---------- the dive card: total score, distance, prompt pips (like Krillion's HUD) ---------- */
 const PROMPTS = QUESTIONS.length;
+// each guest gets the regular questions in their own random order; exact-answer bonus questions stay last
+const ORDER = (() => {
+  const reg = QUESTIONS.map((q, i) => i).filter(i => !QUESTIONS[i].exact), bonus = QUESTIONS.map((q, i) => i).filter(i => QUESTIONS[i].exact);
+  for (let i = reg.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [reg[i], reg[j]] = [reg[j], reg[i]]; }
+  return [...reg, ...bonus];
+})();
+const MAXPTS = QUESTIONS.reduce((a, q) => a + Math.max(...q.answers.map(x => TIERS[x[1]].pts)), 0);
 // Krillion's final bands (0–150, 151–250, 251–350, 351–449, 450+ out of 700), scaled to this many prompts, dog version
 const RANKS = [[450, "ONE IN A JUNILLION", "gold"], [351, "BURIED BONE", "dig"], [251, "PUP CUP", "cup"], [151, "TENNIS BALL", "ball"], [0, "KIBBLE", "kibble"]]
-  .map(([min, name, icon]) => [Math.round(min * PROMPTS / 7), name, icon]);
+  .map(([min, name, icon]) => [Math.round(min * MAXPTS / 700), name, icon]);
 const game = { total: 0, results: [] };          // results: [{ pts, tier, answer, typed }]
 const $ = id => document.getElementById(id);
 function drawHud() {
   const n = game.results.length;
-  cur = Math.min(n, PROMPTS - 1);
+  cur = ORDER[Math.min(n, PROMPTS - 1)];
   $("pips").innerHTML = Array.from({ length: PROMPTS }, (_, i) =>
     `<i class="${i < n ? (game.results[i].pts ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
   $("plabel").textContent = n >= PROMPTS ? "JOURNEY COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
   if (typeof busy !== "undefined" && busy) return;      // the next question waits for the wipe
-  $("qlabel").textContent = `PROMPT ${cur + 1} OF ${PROMPTS}`;
+  const bonus = !!QUESTIONS[cur].exact && n < PROMPTS;
+  document.body.classList.toggle("nojuni", bonus);
+  document.title = bonus ? "Final question" : "Juni's journey";
+  $("qlabel").textContent = bonus ? `FINAL QUESTION · ${Math.max(...QUESTIONS[cur].answers.map(x => TIERS[x[1]].pts))} PTS` : `PROMPT ${cur + 1} OF ${PROMPTS}`;
   $("qtext").textContent = QUESTIONS[cur].q;
   $("qhint").textContent = QUESTIONS[cur].hint || "";
 }
@@ -724,7 +738,7 @@ function newGame() {
 }
 function record(pts, info) {
   const before = game.total;
-  game.total += pts; game.results.push({ pts, ...info });
+  game.total += pts; game.results.push({ pts, qi: cur, ...info });
   countUp($("score"), before, game.total, v => v);
   countUp($("dist"), before * 10, game.total * 10, v => v.toLocaleString() + "m");
   drawHud();
@@ -745,7 +759,9 @@ async function play(tier, info = {}) {
   // once the score has had its moment, move on to the next prompt by itself
   setTimeout(() => {
     const w = $("wipe");
-    w.querySelector("b").textContent = `PROMPT ${game.results.length + 1}`;
+    const isBonus = QUESTIONS[ORDER[game.results.length]]?.exact;
+    w.querySelector("b").textContent = isBonus ? "FINAL QUESTION" : `PROMPT ${game.results.length + 1}`;
+    w.querySelector("small").textContent = isBonus ? "BONUS · 150 POINTS · SPELLING COUNTS" : "30 SECONDS · RARER ANSWERS GO FARTHER";
     w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
     SFX.whoosh();
     setTimeout(() => {                         // fully covered: reset the meadow behind the band
@@ -765,7 +781,7 @@ async function play(tier, info = {}) {
 }
 
 /* ---------- the end-of-journey scorecard (Krillion's results screen, Juniland version) ---------- */
-const EMOJI = ["⬛", "🟤", "🎾", "🍦", "🦴", "🏆"];
+const EMOJI = ["⬛", "🟤", "🎾", "🍦", "🦴", "🏆", "💯"];
 const RANK_COLORS = { kibble: "#b07a43", ball: "#d8f04a", cup: "#ff8cc0", dig: "#f3e6d4", gold: "#ffd34d" };
 const RANK_LINES = { kibble: "Kibble. Still at the food bowl.", ball: "Tennis ball. Fetching with the pack.",
   cup: "Pup cup. A treat-worthy run. Nice.", dig: "Buried bone. Dug up the deep cuts.", gold: "One in a Junillion. Golden bone. Absurd." };
@@ -773,15 +789,15 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 // every answer for one question: tier chips, search, rarest first
 function catchPanel(qi) {
   const all = [...QUESTIONS[qi].answers].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const mine = game.results[qi]?.answer;
+  const mine = (game.results.find(r => (r.qi ?? -1) === qi) || game.results[qi])?.answer;
   const box = document.createElement("div"); box.className = "catch";
-  const counts = [0, 0, 0, 0, 0, 0]; all.forEach(a => counts[a[1]]++);
+  const counts = [0, 0, 0, 0, 0, 0, 0]; all.forEach(a => counts[a[1]]++);
   let tier = 0, term = "";
   const chips = document.createElement("div"); chips.className = "chips";
   const chip = (t, label, n) => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t;
     b.innerHTML = `${esc(label)}<b>${n}</b>`; if (t) b.style.color = RANK_COLORS[TIERS[t].icon === "dig" ? "dig" : TIERS[t].icon] || "#fff"; return b; };
   chips.appendChild(chip(0, "ALL", all.length));
-  [5, 4, 3, 2, 1].forEach(t => counts[t] && chips.appendChild(chip(t, TIERS[t].title || TIERS[t].name, counts[t])));
+  [6, 5, 4, 3, 2, 1].forEach(t => counts[t] && chips.appendChild(chip(t, TIERS[t].title || TIERS[t].name, counts[t])));
   const input = document.createElement("input"); input.type = "search"; input.placeholder = "search all answers…"; input.autocomplete = "off";
   const ul = document.createElement("ul"); const foot = document.createElement("div"); foot.className = "foot";
   const draw = () => {
@@ -804,7 +820,7 @@ function catchPanel(qi) {
   return box;
 }
 function showSummary() {
-  const max = PROMPTS * 100;
+  const max = MAXPTS;
   const bands = [...RANKS].reverse();                                    // low → high
   const me = RANKS.find(([min]) => game.total >= min);
   const dist = (game.total * 10).toLocaleString();
@@ -824,14 +840,15 @@ function showSummary() {
   const list = $("sumList"); list.innerHTML = "";
   game.results.forEach((r, i) => {
     const li = document.createElement("li");
-    li.className = "lrow"; li.dataset.q = i; li.tabIndex = 0;
+    li.className = "lrow"; li.dataset.q = r.qi ?? i; li.tabIndex = 0;
     const label = r.tier ? r.answer : (r.typed ? `${r.typed}: not on the list` : (r.timeout ? "time ran out" : "no answer"));
-    const q = QUESTIONS[i].q.replace(/^Name (a|an) /i, "").replace(/\s*\(.*\)$/, "");
+    const qi = r.qi ?? i;
+    const q = QUESTIONS[qi].q.replace(/^Name (a|an) /i, "").replace(/\s*\(.*\)$/, "");
     li.innerHTML = `<span class="n">${i + 1}</span>
       <div class="lab"><b class="${r.tier ? "" : "miss"}">${esc(label)}</b><small>${esc(q)}</small></div>
-      <em class="${r.tier === 5 ? "gold" : ""}">${r.tier ? "+" + r.pts : "0"} <span class="chev">+</span></em>
-      <div class="trk"><span class="paw"></span>${r.tier ? `<div class="trail" style="width:${r.pts}%"></div>` : ""}</div>`;
-    if (r.tier) { const c = iconCanvas(TIERS[r.tier].icon); c.style.left = `${Math.max(4, r.pts)}%`; li.querySelector(".trk").appendChild(c); }
+      <em class="${r.tier >= 5 ? "gold" : ""}">${r.tier ? "+" + r.pts : "0"} <span class="chev">+</span></em>
+      <div class="trk"><span class="paw"></span>${r.tier ? `<div class="trail" style="width:${Math.min(100, r.pts)}%"></div>` : ""}</div>`;
+    if (r.tier) { const c = iconCanvas(TIERS[r.tier].icon); c.style.left = `${Math.min(100, Math.max(4, r.pts))}%`; li.querySelector(".trk").appendChild(c); }
     list.appendChild(li);
   });
 
@@ -999,7 +1016,7 @@ try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
 
 async function submitResults() {
   const rec = { id: Store.myId, name: playerName.slice(0, 24) || "Guest", total: game.total, at: Date.now(),
-    results: game.results.map(r => ({ tier: r.tier, pts: r.pts, answer: r.answer || null, typed: (r.typed || "").slice(0, 60), timeout: !!r.timeout })) };
+    results: game.results.map(r => ({ qi: r.qi, tier: r.tier, pts: r.pts, answer: r.answer || null, typed: (r.typed || "").slice(0, 60), timeout: !!r.timeout })) };
   try { await Store.submit(rec); submitted = true; }
   catch (e) { submitted = false; $("sumWait").classList.add("err"); $("sumWait").textContent = "COULDN'T SAVE YOUR RESULTS. CHECK YOU'RE SIGNED IN, THEN SHOW THE HOST THIS SCREEN."; return; }
   drawWait();
@@ -1043,7 +1060,8 @@ function renderBoard() {
       li.querySelector(".ans")?.remove();
       if (!open) return;
       const ans = document.createElement("ol"); ans.className = "ans";
-      r.results.forEach((x, qi) => {
+      [...r.results].map((x, i) => ({ ...x, qi: x.qi ?? i })).sort((a, b) => a.qi - b.qi).forEach(x => {
+        const qi = x.qi;
         const a = document.createElement("li");
         const t = document.createElement("div");
         const q = document.createElement("small"); q.textContent = (QUESTIONS[qi]?.q || "").replace(/^Name (a|an) /i, "").replace(/\s*\(.*\)$/, "");

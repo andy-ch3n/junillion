@@ -18,11 +18,12 @@ def load_questions():
         if cur is None: continue
         if line.startswith("## "): cur = None; continue
         if line.startswith("Hint:"): cur["hint"] = line[5:].strip(); continue
-        m = re.match(r"- (\d+) pts?(?: \(\d+\))?: (.*)", line)
+        m = re.match(r"- (\d+) pts?(?: \((\d+|exact)\))?: (.*)", line)
         if not m: continue
-        tier = int(m.group(1)) if m.group(1) in "12345" and len(m.group(1)) == 1 else TIER.get(m.group(1))
+        if m.group(2) == "exact": cur["exact"] = True
+        tier = 6 if m.group(1) == "150" else int(m.group(1)) if m.group(1) in "12345" and len(m.group(1)) == 1 else TIER.get(m.group(1))
         if not tier: continue
-        for entry in m.group(2).split("; "):
+        for entry in m.group(3).split("; "):
             entry = entry.strip()
             am = re.match(r"(.*?) \(([^()]*)\)$", entry)
             name, alts = (am.group(1), [a.strip() for a in am.group(2).split(", ") if a.strip()]) if am else (entry, [])

@@ -69,5 +69,9 @@ Hint: names or 3-letter codes both count.
 - 10 pts: Los Angeles International (LAX, Los Angeles); John Wayne (SNA, Orange County, John Wayne Airport); JFK (John F. Kennedy, John F Kennedy, Kennedy); San Francisco International (SFO, San Francisco); San Diego International (SAN, San Diego, Lindbergh Field); Heathrow (LHR, London Heathrow); O'Hare (ORD, Chicago O'Hare, OHare); Harry Reid (LAS, McCarran, Las Vegas); Narita (NRT, Tokyo Narita); Haneda (HND, Tokyo Haneda)
 - NOTE: generic question, tiered by how common each is among SoCal guests.
 
+## 9. How do you spell Crystal and Andy's current dog's name?
+- 150 pts (exact): Juni
+- NOTE: final bonus question. Exact spelling only (any capitalization). No hints on screen.
+
 ## Still needed
 - Names, wedding date, colors/theme
