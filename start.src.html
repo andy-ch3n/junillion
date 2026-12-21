@@ -84,6 +84,8 @@
     box-shadow: 0 0 0 3px rgba(255,111,174,.45), 0 0 40px rgba(255,111,174,.7);
   }
   .begin:active { transform: translateY(3px); }
+  .begin.go { animation: flash .12s steps(2) 5; }
+  @keyframes flash { 50% { background: var(--pink); color: #fff; } }
 
   @media (max-width: 560px) {
     .title { font-size: 12.5vw; letter-spacing: .02em; }
@@ -307,6 +309,26 @@ function layout() {
   const menu = document.getElementById("menu");
   menu.style.top = (GROUND + 22) * PX + "px";
 }
+
+/* ---------- start jingle on BEGIN (Web Audio, no files) ---------- */
+const beginBtn = document.getElementById("begin");
+beginBtn.addEventListener("click", e => {
+  let ac;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) { return; }   // no audio: just go
+  e.preventDefault();
+  const note = (f, t, d, type = "square", vol = .07) => {
+    const o = ac.createOscillator(), v = ac.createGain(), at = ac.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, at);
+    v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.0005, at + d);
+    o.connect(v).connect(ac.destination); o.start(at); o.stop(at + d + .02);
+  };
+  // a bright arcade "game start": quick climb, then a sparkle on top
+  [523, 659, 784, 1047].forEach((f, i) => note(f, i * .07, .12));
+  note(1319, .3, .16); note(1568, .38, .32, "square", .08);
+  note(262, 0, .45, "triangle", .09);
+  beginBtn.classList.add("go");
+  setTimeout(() => { location.href = beginBtn.href; }, 620);
+});
 
 /* ---------- host link: …#host opens the host dashboard ---------- */
 if (location.hash === "#host") location.replace("juni-walk.html#host");
