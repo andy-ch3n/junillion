@@ -59,19 +59,25 @@ def sit_frame(tail_up):
     # far front leg
     col("g"); c.rectangle(23.4, 20, 2, 5); c.fill(); col("w"); c.rectangle(23.4, 25, 2, 7); c.fill()
     # haunch + torso
-    col("k"); ell(15, 26.5, 7.5, 6); c.fill()
-    ell(19.5, 19, 5.6, 9.6, -24); c.fill()
-    col("t"); ell(12.5, 28.5, 1.6, 1.2); c.fill()
+    col("k"); ell(14.5, 27, 7, 5.6); c.fill()
+    # torso: a clean slope from the back of her head down to the haunch, no hump
+    c.move_to(22.5, 10.5)                 # back of the neck
+    c.curve_to(19, 14, 13, 18.5, 9.5, 23)  # straight-ish back line
+    c.line_to(12, 31.5); c.line_to(24, 31.5)
+    c.line_to(28, 20)                      # chest
+    c.curve_to(28.5, 16, 27.5, 13, 26.5, 11.5)
+    c.close_path(); c.fill()
+    col("t"); ell(12.5, 28.2, 2.1, 1.7); c.fill()
     # rear paw
     col("w"); ell(20.5, 32.4, 3.2, 1.3); c.fill()
     # white chest blaze, then the near front leg: black to the elbow, white below
-    ell(24.2, 17.5, 1.5, 3.6, -18); c.fill()
+    ell(26, 17, 1.4, 3.2, -14); c.fill()
     col("k"); c.rectangle(25.6, 19.5, 2.4, 5.5); c.fill()
     col("w"); c.rectangle(25.6, 25, 2.4, 7.2); c.fill()
     ell(27.4, 32.4, 2.4, 1.1); c.fill(); ell(24.6, 32.4, 1.8, 1.1); c.fill()
     # harness band around the chest + strap over the back
-    col("p"); c.save(); c.translate(21, 16.2); c.rotate(math.radians(-24)); c.rectangle(-6.2, -1.2, 12, 2.4); c.restore(); c.fill()
-    c.save(); c.translate(20.2, 20.5); c.rotate(math.radians(66)); c.rectangle(-4.5, -1, 8, 2); c.restore(); c.fill()
+    col("p"); c.save(); c.translate(23, 15.5); c.rotate(math.radians(-48)); c.rectangle(-1.1, -5.2, 2.2, 10.4); c.restore(); c.fill()
+    c.save(); c.translate(19.5, 19.5); c.rotate(math.radians(-40)); c.rectangle(-1, -4.6, 2, 9.2); c.restore(); c.fill()
     # head
     col("k"); ell(26, 9.5, 5.2, 4.4); c.fill()
     c.move_to(28, 7.4); c.curve_to(31, 7.2, 34, 8.6, 35.4, 9.8); c.curve_to(35.6, 11.6, 33.6, 12.6, 31, 12.6); c.line_to(28, 12.4); c.close_path(); c.fill()
