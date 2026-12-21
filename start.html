@@ -67,32 +67,6 @@
     width: min(760px, 92vw); display: flex; flex-direction: column; gap: 14px;
     padding-bottom: 28px;
   }
-  details.how { color: var(--pink-soft); font-size: 22px; letter-spacing: .2em; }
-  details.how summary { cursor: pointer; list-style: none; text-transform: uppercase; }
-  details.how summary::before { content: "▸ "; }
-  details.how[open] summary::before { content: "▾ "; }
-  details.how p {
-    margin-top: 8px; font-size: 21px; letter-spacing: .04em; line-height: 1.25; color: var(--cream);
-    background: rgba(36,18,28,.7); border: 2px dashed rgba(255,182,214,.5); padding: 10px 14px;
-  }
-
-  .card {
-    position: relative; align-self: flex-start;
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px 20px 14px; background: rgba(36,18,28,.88);
-    border: 4px solid var(--mint); box-shadow: 0 0 0 2px rgba(79,209,217,.25), 0 0 18px rgba(79,209,217,.35);
-  }
-  .card .badge {
-    position: absolute; top: -14px; left: 22px;
-    font-family: "Silkscreen", monospace; font-size: 13px; letter-spacing: .12em;
-    background: var(--mint); color: var(--choc); padding: 3px 8px;
-  }
-  .card .name { font-family: "Silkscreen", monospace; font-size: clamp(20px, 3.4vw, 34px); letter-spacing: .14em; }
-  .card .meta { font-size: 20px; color: var(--pink-soft); display: flex; align-items: center; gap: 6px; }
-  .card .meta::before { content: ""; width: 8px; height: 8px; background: var(--mint); animation: blink 1.4s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .card canvas { width: 44px; height: 44px; image-rendering: pixelated; }
-
   .begin {
     display: flex; align-items: center; justify-content: center; gap: 22px;
     padding: 26px 18px; text-decoration: none; color: var(--cream);
@@ -110,29 +84,13 @@
   }
   .begin:active { transform: translateY(3px); }
 
-  .footer {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    font-size: 21px; letter-spacing: .2em; color: rgba(255,244,230,.7);
-  }
-  .footer .btns { display: flex; gap: 8px; }
-  .footer button {
-    font-family: "VT323", monospace; font-size: 20px; letter-spacing: .18em; color: rgba(255,244,230,.8);
-    background: rgba(58,30,44,.8); border: 2px solid rgba(255,182,214,.25); padding: 5px 14px; cursor: pointer;
-  }
-  .footer button:hover { border-color: var(--pink-soft); color: #fff; }
-  .footer button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
-
   @media (max-width: 560px) {
     .title { font-size: 12.5vw; letter-spacing: .02em; }
     .subtitle { letter-spacing: .32em; padding-left: .32em; }
-    .card { align-self: stretch; padding-top: 20px; }
-    .card .badge { font-size: 10px; white-space: nowrap; left: 12px; }
-    .card .name { font-size: 22px; white-space: nowrap; }
-    .card .meta { display: none; }
     .begin { gap: 10px; padding: 22px 10px; font-size: 19px; letter-spacing: .1em; }
     .begin span:nth-child(2) { text-align: center; }
   }
-  @media (prefers-reduced-motion: reduce) { .title, .begin .arrow, .card .meta::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .title, .begin .arrow { animation: none; } }
 </style>
 </head>
 <body>
@@ -146,29 +104,9 @@
 </header>
 
 <main class="menu" id="menu">
-  <details class="how" id="how">
-    <summary>How to play</summary>
-    <p>Each question has a list of answers. Type one before the 20 seconds run out. Answers everybody says send Juni a few steps; the rare ones only we'd know send her zooming all the way across Juniland. Typos are fine.</p>
-  </details>
-
-  <div class="card">
-    <span class="badge">WEDDING EDITION · ONE NIGHT ONLY</span>
-    <canvas id="lolly" width="11" height="11"></canvas>
-    <span class="name">SWEET TREAT</span>
-    <span class="meta">guests welcome</span>
-  </div>
-
   <a class="begin" id="begin" href="juni-walk.html">
     <span class="arrow">▶</span><span>BEGIN JUNI'S JOURNEY</span><span class="arrow">◀</span>
   </a>
-
-  <div class="footer">
-    <span>EDITION #1 · WITH LOVE</span>
-    <div class="btns">
-      <button id="howBtn">HOW TO PLAY ?</button>
-      <button id="sound" aria-pressed="false">SOUND ♪</button>
-    </div>
-  </div>
 </main>
 
 <script>
@@ -368,46 +306,6 @@ function layout() {
   const menu = document.getElementById("menu");
   menu.style.top = (GROUND + 22) * PX + "px";
 }
-
-/* ---------- little lollipop icon on the card ---------- */
-(function lollyIcon() {
-  const c = document.getElementById("lolly").getContext("2d");
-  const r = 4, cx = 5, cy = 4;
-  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-    const d = Math.hypot(dx, dy); if (d > r + .3) continue;
-    const s = (((Math.atan2(dy, dx) / (Math.PI * 2)) + d / 3.6) % 1 + 1) % 1;
-    c.fillStyle = s < .5 ? "#ff6fae" : "#fff1f7"; c.fillRect(cx + dx, cy + dy, 1, 1);
-  }
-  c.fillStyle = "#fff4ea"; c.fillRect(cx, cy + r + 1, 1, 2);
-})();
-
-/* ---------- chiptune blips (off until turned on) ---------- */
-let ac = null, soundOn = false;
-function blip(f1, f2, dur = .09) {
-  if (!soundOn) return;
-  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-  const o = ac.createOscillator(), v = ac.createGain();
-  o.type = "square"; o.frequency.setValueAtTime(f1, ac.currentTime); o.frequency.linearRampToValueAtTime(f2, ac.currentTime + dur);
-  v.gain.setValueAtTime(.05, ac.currentTime); v.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
-  o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
-}
-const soundBtn = document.getElementById("sound");
-soundBtn.addEventListener("click", () => {
-  soundOn = !soundOn; soundBtn.setAttribute("aria-pressed", soundOn);
-  try { localStorage.setItem("juniland-sound", soundOn ? "1" : "0"); } catch (e) {}
-  blip(660, 990);
-});
-try { if (localStorage.getItem("juniland-sound") === "1") { soundOn = true; soundBtn.setAttribute("aria-pressed", "true"); } } catch (e) {}
-const begin = document.getElementById("begin");
-begin.addEventListener("mouseenter", () => blip(520, 780, .06));
-begin.addEventListener("click", e => {
-  if (!soundOn) return;
-  e.preventDefault(); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, f, .08), i * 70));
-  setTimeout(() => location.href = begin.href, 360);
-});
-document.getElementById("howBtn").addEventListener("click", () => {
-  const d = document.getElementById("how"); d.open = !d.open; d.scrollIntoView({ behavior: "smooth", block: "center" }); blip(440, 660);
-});
 
 addEventListener("resize", () => { clearTimeout(window.__r); window.__r = setTimeout(layout, 120); });
 layout();
