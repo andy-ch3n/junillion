@@ -113,10 +113,66 @@
 </div>
 
 <style>
+  .summary { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px;
+    padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    background: rgba(24,12,20,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow-y: auto; }
+  .summary[hidden] { display: none; }
+  .sum { width: min(520px, 100%); background: var(--choc); border: 4px solid var(--gold); box-shadow: 0 0 0 3px rgba(255,211,77,.2), 6px 6px 0 rgba(0,0,0,.35);
+    padding: 20px 18px 18px; display: grid; gap: 14px; animation: sumIn .4s steps(5); }
+  @keyframes sumIn { from { transform: translateY(24px) scale(.94); opacity: 0; } }
+  .sum header { text-align: center; display: grid; gap: 6px; justify-items: center; }
+  .sum small { font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .35em; color: var(--pink-soft); }
+  .sum .hero { display: flex; align-items: flex-end; gap: 6px; height: 102px; }
+  .sum .sit { width: 120px; height: 102px; image-rendering: pixelated; background: url("{{SIT}}") 0 0 / 240px 102px no-repeat; animation: sitwag .46s steps(1) infinite; }
+  @keyframes sitwag { 50% { background-position: -120px 0; } }
+  .sum .hero canvas { width: 40px; height: 40px; image-rendering: pixelated; margin-bottom: 4px; animation: sumhop 1s steps(2) infinite; }
+  @keyframes sumhop { 50% { transform: translateY(-5px); } }
+  .sum h2 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: clamp(20px, 6vw, 28px); letter-spacing: .06em; color: #fff;
+    text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
+  .sum .big { font-family: "Silkscreen", monospace; font-size: 52px; line-height: 1; color: var(--gold); }
+  .sum .big span { font-size: 18px; color: var(--pink-soft); margin-left: 6px; }
+  .sum .dist { color: var(--mint); letter-spacing: .12em; font-size: 20px; }
+  .sum ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .sum li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 24px 46px; align-items: center; gap: 8px;
+    background: rgba(58,30,44,.7); padding: 7px 10px; border-left: 3px solid rgba(255,182,214,.35); }
+  .sum li .n { font-family: "Silkscreen", monospace; font-size: 12px; color: var(--pink-soft); }
+  .sum li b { display: block; font-family: "Silkscreen", monospace; font-weight: 400; font-size: 11px; letter-spacing: .06em; color: rgba(255,244,230,.7);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum li i { display: block; font-style: normal; font-size: 20px; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum li i.miss { color: rgba(255,244,230,.45); }
+  .sum li .ic canvas { width: 20px; height: 20px; image-rendering: pixelated; display: block; }
+  .sum li em { font-family: "Silkscreen", monospace; font-style: normal; font-size: 15px; text-align: right; color: var(--mint); }
+  .sum li em.gold { color: var(--gold); }
+  .sum pre { margin: 0; font-family: "VT323", monospace; font-size: 20px; line-height: 1.25; text-align: center; white-space: pre-wrap;
+    background: rgba(24,12,20,.8); border: 2px dashed rgba(255,182,214,.35); padding: 10px; user-select: all; }
+  .sum .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sum .btns button { font-size: 14px; }
+  .sum .btns #sumAgain { background: var(--pink); border-color: var(--pink); color: #fff; }
+  body.summarized .q { opacity: 0; pointer-events: none; }
+</style>
+<div class="summary" id="summary" hidden role="dialog" aria-label="Journey complete">
+  <div class="sum">
+    <header>
+      <small>JUNI'S JOURNEY · COMPLETE</small>
+      <div class="hero"><div class="sit"></div><span id="sumRankIcon"></span></div>
+      <h2 id="sumRank"></h2>
+      <div class="big"><b id="sumScore">0</b><span id="sumMax"></span></div>
+      <div class="dist" id="sumDist"></div>
+    </header>
+    <ol id="sumList"></ol>
+    <pre id="sumShare"></pre>
+    <div class="btns"><button id="sumCopy">COPY RESULTS</button><button id="sumAgain">PLAY AGAIN</button></div>
+  </div>
+</div>
+
+<style>
   .panel { width: min(960px, 100%); display: grid; gap: 14px; padding: 18px;
     background: rgba(58,30,44,.7); border: 3px solid var(--mint); box-shadow: 0 0 16px rgba(79,209,217,.25); }
   .q { font-family: "Silkscreen", monospace; font-size: clamp(14px, 2vw, 18px); letter-spacing: .04em; transition: opacity .3s, transform .3s; }
   .q small { display: block; font-size: .62em; letter-spacing: .32em; color: var(--pink); margin-bottom: .5em; }
+  .q em { display: block; font-family: "VT323", monospace; font-style: normal; font-size: 1.05em; letter-spacing: .04em; color: var(--pink-soft); margin-top: .35em; }
+  .q em:empty { display: none; }
+  #tryRow { display: none; } body.test #tryRow { display: flex; }
   form { display: flex; gap: 8px; flex-wrap: wrap; }
   input { flex: 1 1 240px; font: inherit; font-size: 22px; color: var(--cream); background: var(--choc);
     border: 3px solid rgba(255,182,214,.45); padding: 8px 12px; }
@@ -174,7 +230,7 @@
   }
 </style>
 <div class="panel">
-  <div class="q" id="q"><small id="qlabel">PROMPT 1 OF 7</small>Name a city we've traveled to together in the past 5 years</div>
+  <div class="q" id="q"><small id="qlabel">PROMPT 1</small><span id="qtext"></span><em id="qhint"></em></div>
   <form id="form" autocomplete="off">
     <div class="timer" id="timer" aria-label="seconds left">
       <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="track"/><circle cx="22" cy="22" r="19" class="ring" id="ring"/></svg>
@@ -203,15 +259,10 @@ const TIERS = [
 ];
 const MAX = 100;
 
-/* ---------- Q1 answers (tiers from questions.md) ---------- */
-const ANSWERS = {
-  5: ["Puigpunyent", "Deià|Deia", "Sóller|Soller", "San Sebastián|San Sebastian|Donostia", "Phu Quoc|Phú Quốc"],
-  4: ["Palma de Mallorca|Palma|Mallorca", "Tainan", "Keelung", "Kaohsiung|Kaoshiung|Gaoxiong|Kao", "Barcelona"],
-  3: ["Salt Lake City|SLC|Salt Lake", "Indio", "Madrid", "Taipei", "Carmel|Carmel by the Sea"],
-  2: ["Ho Chi Minh City|Saigon|HCMC", "Tokyo", "Las Vegas|Vegas", "Riverside", "Seattle", "Big Bear Lake|Big Bear"],
-  1: ["New York City|NYC|New York|Manhattan", "San Diego", "Los Angeles|LA", "Rosemead", "El Monte", "Santa Ana"],
-};
-const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/* ---------- questions + answers, built from questions.md by build.py ---------- */
+// each question: { q, hint, answers: [[name, tier 1–5, [other spellings]], ...] }
+const QUESTIONS = {{QUESTIONS}};
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
 function lev(a, b) {
   const d = Array.from({length: a.length + 1}, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -219,14 +270,28 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
   return d[a.length][b.length];
 }
-function judge(guess) {
-  const g = norm(guess); if (!g) return null;
-  for (const tier of [5,4,3,2,1]) for (const entry of ANSWERS[tier]) {
-    const names = entry.split("|");
-    for (const n of names) { const t = norm(n), tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : 2;
-      if (lev(g, t) <= tol) return { tier, name: names[0] }; }
+const INDEX = QUESTIONS.map(Q => {
+  const exact = new Map(), list = [];
+  for (const [name, tier, alts] of Q.answers) for (const n of [name, ...alts]) {
+    const k = norm(n); if (!k) continue;
+    if (!exact.has(k) || exact.get(k).tier < tier) exact.set(k, { tier, name });
+    list.push([k, tier, name]);
   }
-  return { tier: 0, name: null };
+  return { exact, list };
+});
+let cur = 0;                                     // which question is on screen
+function judge(guess, qi = cur) {
+  const g = norm(guess); if (!g) return null;
+  const I = INDEX[qi];
+  if (I.exact.has(g)) return I.exact.get(g);
+  let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
+  for (const [k, tier, name] of I.list) {
+    const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : 2;
+    if (!tol || Math.abs(k.length - g.length) > tol) continue;
+    const d = lev(g, k);
+    if (d <= tol && (!best || d < best.d || (d === best.d && tier > best.tier))) best = { d, tier, name };
+  }
+  return best ? { tier: best.tier, name: best.name } : { tier: 0, name: null };
 }
 
 /* ---------- pixel icons for each tier ---------- */
@@ -448,17 +513,21 @@ for (let i = 0; i < 16; i++) {
 }
 
 /* ---------- the dive card: total score, distance, prompt pips (like Krillion's HUD) ---------- */
-const PROMPTS = 7;
-// Krillion's final bands (0–150, 151–250, 251–350, 351–449, 450+), dog version
-const RANKS = [[450, "ONE IN A JUNILLION"], [351, "BURIED BONE"], [251, "PUP CUP"], [151, "TENNIS BALL"], [0, "KIBBLE"]];
-const game = { total: 0, results: [] };
+const PROMPTS = QUESTIONS.length;
+// Krillion's final bands (0–150, 151–250, 251–350, 351–449, 450+ out of 700), scaled to this many prompts, dog version
+const RANKS = [[450, "ONE IN A JUNILLION", "gold"], [351, "BURIED BONE", "dig"], [251, "PUP CUP", "cup"], [151, "TENNIS BALL", "ball"], [0, "KIBBLE", "kibble"]]
+  .map(([min, name, icon]) => [Math.round(min * PROMPTS / 7), name, icon]);
+const game = { total: 0, results: [] };          // results: [{ pts, tier, answer, typed }]
 const $ = id => document.getElementById(id);
 function drawHud() {
   const n = game.results.length;
+  cur = Math.min(n, PROMPTS - 1);
   $("pips").innerHTML = Array.from({ length: PROMPTS }, (_, i) =>
-    `<i class="${i < n ? (game.results[i] ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
-  $("plabel").textContent = n >= PROMPTS ? "DIVE COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
-  $("qlabel").textContent = `PROMPT ${Math.min(n + 1, PROMPTS)} OF ${PROMPTS}`;
+    `<i class="${i < n ? (game.results[i].pts ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
+  $("plabel").textContent = n >= PROMPTS ? "JOURNEY COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
+  $("qlabel").textContent = `PROMPT ${cur + 1} OF ${PROMPTS}`;
+  $("qtext").textContent = QUESTIONS[cur].q;
+  $("qhint").textContent = QUESTIONS[cur].hint || "";
 }
 function countUp(el, from, to, fmt) {
   const t0 = performance.now(), dur = 700;
@@ -466,37 +535,84 @@ function countUp(el, from, to, fmt) {
   const tick = now => { const t = Math.min(1, (now - t0) / dur); el.textContent = fmt(Math.round(from + (to - from) * t)); if (t < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
-function record(pts) {
-  if (game.results.length >= PROMPTS) { game.total = 0; game.results = []; $("score").textContent = "0"; $("dist").textContent = "0m"; }
+function newGame() {
+  game.total = 0; game.results = [];
+  $("score").textContent = "0"; $("dist").textContent = "0m";
+  drawHud();
+}
+function record(pts, info) {
   const before = game.total;
-  game.total += pts; game.results.push(pts);
+  game.total += pts; game.results.push({ pts, ...info });
   countUp($("score"), before, game.total, v => v);
   countUp($("dist"), before * 10, game.total * 10, v => v.toLocaleString() + "m");
   drawHud();
-  if (game.results.length === PROMPTS) setTimeout(() => {
-    const rank = RANKS.find(([min]) => game.total >= min)[1];
-    showBadge(`<i>FINAL SCORE</i><b>${game.total}</b>${rank}<i>${(game.total * 10).toLocaleString()}m journey</i>`);
-    SFX.sit(5);
-  }, 1600);
+  if (game.results.length === PROMPTS) setTimeout(showSummary, 1700);
 }
 // one prompt at a time: a new answer waits for her to finish sitting
 let busy = false;
-async function play(tier) {
+async function play(tier, info = {}) {
   if (busy) return; busy = true;
   stopTimer();
   document.activeElement?.blur();                       // drop the phone keyboard so the meadow shows
   document.body.classList.add("running");
-  if (game.results.length >= PROMPTS) { game.total = 0; game.results = []; $("score").textContent = "0"; $("dist").textContent = "0m"; drawHud(); }
+  if (game.results.length >= PROMPTS) newGame();
   const pts = await walkTo(tier);
-  record(pts);
+  record(pts, { tier, ...info });
   const final = game.results.length >= PROMPTS;
   setTimeout(() => {
     busy = false;
-    if (MOBILE && !final) { badge.classList.remove("show"); document.body.classList.remove("running"); }
-    if (!final) startTimer(); else { tLeft = TIME; drawTimer(); }
+    if (final) return;
+    if (MOBILE) { badge.classList.remove("show"); document.body.classList.remove("running"); }
+    startTimer();
   }, MOBILE ? 2600 : 1200);
   if (!MOBILE) document.body.classList.remove("running");
 }
+
+/* ---------- the end-of-journey scorecard (Krillion's summary screen, Juniland version) ---------- */
+const EMOJI = ["⬛", "🟤", "🎾", "🍦", "🦴", "🏆"];
+function showSummary() {
+  const max = PROMPTS * 100, [, rank, rankIcon] = RANKS.find(([min]) => game.total >= min);
+  $("sumRank").textContent = rank;
+  $("sumScore").textContent = game.total;
+  $("sumMax").textContent = `/ ${max}`;
+  $("sumDist").textContent = `${(game.total * 10).toLocaleString()}m journey`;
+  const ri = $("sumRankIcon"); ri.innerHTML = ""; ri.appendChild(iconCanvas(rankIcon));
+  const list = $("sumList"); list.innerHTML = "";
+  game.results.forEach((r, i) => {
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
+    const txt = document.createElement("div");
+    const q = document.createElement("b"); q.textContent = QUESTIONS[i].q.replace(/^Name (a|an) /i, "");
+    const a = document.createElement("i");
+    a.textContent = r.tier ? r.answer : (r.typed ? `${r.typed}: not on the list` : (r.timeout ? "time ran out" : "no answer"));
+    if (!r.tier) a.className = "miss";
+    txt.append(q, a);
+    const icon = document.createElement("span"); icon.className = "ic";
+    if (r.tier) icon.appendChild(iconCanvas(TIERS[r.tier].icon));
+    const pts = document.createElement("em"); pts.textContent = r.tier ? `+${r.pts}` : "0";
+    if (r.tier === 5) pts.className = "gold";
+    li.append(n, txt, icon, pts);
+    list.appendChild(li);
+  });
+  $("sumShare").textContent = `Juniland 🐾 ${game.total}/${max}\n${game.results.map(r => EMOJI[r.tier]).join("")}\n${rank} · ${(game.total * 10).toLocaleString()}m`;
+  $("summary").hidden = false;
+  document.body.classList.add("summarized");
+  badge.classList.remove("show");
+  SFX.sit(5);
+}
+$("sumCopy").addEventListener("click", async () => {
+  const b = $("sumCopy");
+  try { await navigator.clipboard.writeText($("sumShare").textContent); b.textContent = "COPIED!"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("sumShare")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "SELECTED: COPY IT"; }
+  setTimeout(() => b.textContent = "COPY RESULTS", 1800);
+});
+$("sumAgain").addEventListener("click", () => {
+  ensureAudio();
+  $("summary").hidden = true; document.body.classList.remove("summarized", "running");
+  newGame(); pose("run", STAND); place(START); itemEl.classList.remove("show");
+  field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
+  startTimer();
+});
 drawHud();
 
 /* ---------- 30-second countdown, like Krillion's ---------- */
@@ -518,29 +634,33 @@ function startTimer() {
 }
 function timeUp() {                               // whatever is typed gets judged; empty is a miss
   SFX.buzz();
-  const r = judge($("answer").value) || { tier: 0, name: null };
+  const typed = $("answer").value.trim();
+  const r = judge(typed) || { tier: 0, name: null };
   $("result").textContent = r.tier ? `Time! ${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Time's up!";
   $("answer").value = "";
-  play(r.tier);
+  play(r.tier, { answer: r.name, typed, timeout: true });
 }
 
 startTimer();
 // after a finished game, the clock starts again as soon as they start typing
-document.getElementById("answer").addEventListener("focus", () => { if (!tId && !busy) startTimer(); });
+document.getElementById("answer").addEventListener("focus", () => { if (!tId && !busy && $("summary").hidden) startTimer(); });
 
 /* ---------- demo wiring ---------- */
 const result = document.getElementById("result"), tryRow = document.getElementById("tryRow");
+const testMode = () => document.body.classList.toggle("test", location.hash === "#test");
+testMode(); addEventListener("hashchange", testMode);
 [0, 1, 2, 3, 4, 5].forEach(i => {
   const b = document.createElement("button");
   b.textContent = i ? `${TIERS[i].pts} ${TIERS[i].name}` : "MISS";
-  b.addEventListener("click", () => { ensureAudio(); result.textContent = ""; play(i); });
+  b.addEventListener("click", () => { ensureAudio(); result.textContent = ""; play(i, { answer: "(test)" }); });
   tryRow.appendChild(b);
 });
 document.getElementById("form").addEventListener("submit", e => {
   e.preventDefault(); ensureAudio();
-  const r = judge(document.getElementById("answer").value); if (!r) return;
+  const typed = document.getElementById("answer").value.trim();
+  const r = judge(typed); if (!r) return;
   result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not on the list. Juni sits and waits.";
-  play(r.tier);
+  play(r.tier, { answer: r.name, typed });
   document.getElementById("answer").value = "";
 });
 const soundBtn = document.getElementById("sound");
@@ -567,7 +687,7 @@ if (window.visualViewport) {
 // for the quiz: call JuniWalk.unlockAudio() inside the answer's submit handler, then
 // JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
 // JuniWalk.play(tier) does the same and also adds it to the score card; JuniWalk.game holds the totals
-window.JuniWalk = { walkTo, play, game, TIERS, unlockAudio: ensureAudio };
+window.JuniWalk = { walkTo, play, game, TIERS, QUESTIONS, judge, showSummary, unlockAudio: ensureAudio };
 }
 </script>
 </body>
