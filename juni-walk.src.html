@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juni Walk — points meter</title>
+<style>
+  :root { --pink: #f0b7b3; --pink-dark: #c98884; --ink: #2b2b2b; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f6f3ee; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; padding: 32px 16px; gap: 20px;
+  }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .sub { margin: 0; color: #6b6660; font-size: .95rem; text-align: center; }
+
+  /* ---------- the field (a real photo of the dog park) ---------- */
+  .field {
+    width: min(960px, 100%); aspect-ratio: 1300 / 743; position: relative;
+    border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.12);
+    background: url("{{BG}}") center / cover no-repeat;
+  }
+  /* a soft late-afternoon vignette so Juni pops */
+  .field::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 40% 70%, transparent 55%, rgba(0,0,0,.18));
+  }
+
+  .marker {
+    position: absolute; transform: translateX(-50%);
+    font-size: clamp(.62rem, 1.5vw, .8rem); font-weight: 700; color: #fff;
+    background: rgba(0,0,0,.28); backdrop-filter: blur(2px);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    transition: background .3s;
+  }
+  .marker.hit { background: var(--pink-dark); }
+
+  /* ---------- Juni: real frames cut from the dog-park video ---------- */
+  .juni {
+    position: absolute; left: 0; top: 0; z-index: 2;
+    will-change: transform; pointer-events: none;
+  }
+  .juni .sprite {
+    width: 100%; height: 100%;
+    background: url("{{SPRITE}}") 0 0 / 900% 100% no-repeat;
+  }
+  .juni .shadow {
+    position: absolute; left: 22%; right: 14%; bottom: 13%; height: 9%;
+    background: radial-gradient(ellipse at 55% 50%, rgba(20,40,10,.55), transparent 70%);
+    filter: blur(2px); z-index: -1;
+  }
+
+  .badge {
+    position: absolute; z-index: 3;
+    transform: translate(-50%, 8px) scale(.6); opacity: 0;
+    background: #fff; border: 2px solid var(--pink); color: var(--pink-dark);
+    font-weight: 800; padding: 6px 12px; border-radius: 999px;
+    transition: opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1);
+    white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* ---------- demo controls ---------- */
+  .panel { width: min(960px, 100%); background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.06); display: grid; gap: 14px; }
+  .q { font-weight: 700; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 240px; font: inherit; padding: 10px 12px; border: 1.5px solid #d8d3cb; border-radius: 10px; }
+  button { font: inherit; font-weight: 600; cursor: pointer; padding: 10px 14px; border-radius: 10px; border: 0; background: var(--pink-dark); color: #fff; }
+  button.ghost { background: #f1ece5; color: var(--ink); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .result { min-height: 1.4em; color: #6b6660; }
+</style>
+</head>
+<body>
+
+<h1>Juni's run</h1>
+<p class="sub">The rarer the answer, the farther Juni runs across the field.</p>
+
+<div class="field" id="field">
+  <div class="juni" id="juni"><div class="shadow"></div><div class="sprite" id="sprite"></div></div>
+  <div class="badge" id="badge"></div>
+</div>
+
+<div class="panel">
+  <div class="q">Name a city we've traveled to together in the past 5 years</div>
+  <form id="form" autocomplete="off">
+    <input type="text" id="answer" placeholder="Type an answer…">
+    <button type="submit">Go, Juni!</button>
+  </form>
+  <div class="row">
+    <span style="color:#6b6660;font-size:.9rem;margin-right:4px">Try a score:</span>
+    <button class="ghost" data-score="0">0</button>
+    <button class="ghost" data-score="1">1</button>
+    <button class="ghost" data-score="2">2</button>
+    <button class="ghost" data-score="3">3</button>
+    <button class="ghost" data-score="4">4</button>
+    <button class="ghost" data-score="5">5</button>
+  </div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+/* ---------- Q1 answers, from questions.md ---------- */
+const ANSWERS = {
+  5: ["Puigpunyent", "Deià|Deia", "Sóller|Soller", "San Sebastián|San Sebastian|Donostia", "Phu Quoc|Phú Quốc"],
+  4: ["Palma de Mallorca|Palma|Mallorca", "Tainan", "Keelung", "Kaohsiung|Kaoshiung|Gaoxiong|Kao", "Barcelona"],
+  3: ["Salt Lake City|SLC|Salt Lake", "Indio", "Madrid", "Taipei", "Carmel|Carmel by the Sea"],
+  2: ["Ho Chi Minh City|Saigon|HCMC", "Tokyo", "Las Vegas|Vegas", "Riverside", "Seattle", "Big Bear Lake|Big Bear"],
+  1: ["New York City|NYC|New York|Manhattan", "San Diego", "Los Angeles|LA", "Rosemead", "El Monte", "Santa Ana"],
+};
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function lev(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function score(guess) {
+  const g = norm(guess);
+  if (!g) return null;
+  for (const pts of [5,4,3,2,1])
+    for (const entry of ANSWERS[pts]) {
+      const names = entry.split("|");
+      for (const n of names) {
+        const t = norm(n);
+        const tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : 2;
+        if (lev(g, t) <= tol) return { pts, name: names[0] };
+      }
+    }
+  return { pts: 0, name: null };
+}
+
+/* ---------- the run ---------- */
+const MAX_PTS = 5;
+const FRAMES = 9;                 // one gallop stride, 30 fps from the video
+const STAND = 3;                  // frame with all four paws down, where she stops
+const CELL_W = 289, CELL_H = 152; // sprite cell size (2x)
+const FEET = 0.83;                // paws sit this far down the cell
+const NOSE = 0.88;                // nose sits this far across the cell
+const field = document.getElementById("field");
+const juni = document.getElementById("juni");
+const sprite = document.getElementById("sprite");
+const badge = document.getElementById("badge");
+let x = 0, anim = null;
+
+const W = () => field.clientWidth, H = () => field.clientHeight;
+const juniW = () => W() * 0.19;                  // about how big she is that close to the camera
+const juniH = () => juniW() * CELL_H / CELL_W;
+const groundY = () => H() * 0.86;                // the strip of lawn she runs along
+const startX = () => -juniW() * 0.08;
+const xFor = pts => startX() + (W() - juniW() * 0.96 - startX()) * (pts / MAX_PTS);
+const noseX = px => px + juniW() * NOSE;
+
+function layout() {
+  juni.style.width = juniW() + "px";
+  juni.style.height = juniH() + "px";
+  juni.style.top = (groundY() - juniH() * FEET) + "px";
+  field.querySelectorAll(".marker").forEach(m => m.remove());
+  for (let p = 1; p <= MAX_PTS; p++) {
+    const m = document.createElement("div");
+    m.className = "marker"; m.dataset.pts = p;
+    m.textContent = p === 1 ? "1 pt" : p + " pts";
+    m.style.left = Math.min(W() - 28, noseX(xFor(p))) + "px";
+    m.style.top = (groundY() + H() * 0.035) + "px";
+    field.appendChild(m);
+  }
+}
+function place(px, frame) {
+  x = px;
+  juni.style.transform = `translateX(${px}px)`;
+  sprite.style.backgroundPosition = `${(frame / (FRAMES - 1)) * 100}% 0`;
+}
+
+function runTo(pts) {
+  cancelAnimationFrame(anim);
+  badge.classList.remove("show");
+  field.querySelectorAll(".marker").forEach(m => m.classList.remove("hit"));
+  place(startX(), STAND);
+
+  if (pts <= 0) {
+    showBadge("0 pts", noseX(x) - juniW() * 0.3);
+    return Promise.resolve();
+  }
+  const from = x, dist = xFor(pts) - from;
+  // tie the legs to the ground: one stride covers about 1.9 of her own body lengths,
+  // rounded so she lands back on the all-paws-down frame
+  const nominal = juniW() * 1.9;
+  const strides = Math.max(1, Math.round(dist / nominal));
+  const totalFrames = strides * FRAMES;
+  const speed = W() * 0.62;                       // px per second at full zoomies
+  const dur = Math.max(650, dist / speed * 1000 + 250);
+  const t0 = performance.now();
+
+  return new Promise(resolve => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      // burst off the line, cruise, then put the brakes on
+      const e = t < .12 ? .06 * (t / .12) ** 2
+              : t < .8  ? .06 + (t - .12) / .68 * .82
+              : .88 + (1 - (1 - (t - .8) / .2) ** 2) * .12;
+      const f = (STAND + Math.floor(e * totalFrames)) % FRAMES;
+      place(from + dist * e, t < 1 ? f : STAND);
+      if (t < 1) { anim = requestAnimationFrame(step); return; }
+      const m = field.querySelector(`.marker[data-pts="${pts}"]`);
+      if (m) m.classList.add("hit");
+      showBadge(`+${pts} ${pts === 1 ? "pt" : "pts"}`, Math.min(W() - 50, noseX(x) - juniW() * 0.3));
+      resolve();
+    };
+    anim = requestAnimationFrame(step);
+  });
+}
+function showBadge(text, left) {
+  badge.textContent = text;
+  badge.style.left = left + "px";
+  badge.style.top = (groundY() - juniH() * FEET - 40) + "px";
+  requestAnimationFrame(() => badge.classList.add("show"));
+}
+
+/* ---------- demo wiring ---------- */
+const result = document.getElementById("result");
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = score(document.getElementById("answer").value);
+  if (!r) return;
+  result.textContent = r.pts ? `${r.name}: ${r.pts} ${r.pts === 1 ? "pt" : "pts"}` : "Not on the list. Juni stays put.";
+  runTo(r.pts);
+});
+document.querySelectorAll("[data-score]").forEach(b =>
+  b.addEventListener("click", () => { result.textContent = ""; runTo(+b.dataset.score); }));
+
+new ResizeObserver(() => { cancelAnimationFrame(anim); layout(); place(startX(), STAND); badge.classList.remove("show"); }).observe(field);
+
+// for the quiz: JuniWalk.walkTo(points) → Promise that resolves when she stops
+window.JuniWalk = { walkTo: runTo, runTo };
+</script>
+</body>
+</html>
