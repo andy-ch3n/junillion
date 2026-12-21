@@ -1065,7 +1065,8 @@ const Store = {
 let playerName = "", everyone = [], gameState = {}, submitted = false;
 let seenState = false;
 const HOSTING = location.hash === "#host";
-const phase = () => gameState.phase || (gameState.closed ? "done" : "lobby");
+// no host needed to start: until the host ends the game, it's live ("lobby" is treated as live)
+const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : "live";
 try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
 
 async function submitResults() {
@@ -1162,11 +1163,11 @@ $("hostReset").addEventListener("click", async () => {
 function drawHost() {
   if (!HOSTING) return;
   const ph = phase();
-  $("phaseText").textContent = { lobby: "NOT STARTED: GUESTS ARE WAITING", live: "GAME IS LIVE", done: "GAME OVER: LEADERBOARD REVEALED" }[ph];
+  $("phaseText").textContent = { live: "GAME IS LIVE: GUESTS CAN PLAY", done: "GAME OVER: LEADERBOARD REVEALED" }[ph];
   $("phaseDot").className = ph;
   $("hostInfo").textContent = `${everyone.length} FINISHED`;
   $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live";
-  $("hostReset").hidden = ph === "lobby" && !everyone.length;
+  $("hostReset").hidden = ph === "live" && !everyone.length;
   const fin = $("finished"); fin.innerHTML = "";
   ranked().forEach(r => { const t = document.createElement("span"); t.textContent = r.name; fin.appendChild(t); });
   document.body.classList.toggle("reveal", ph === "done");
