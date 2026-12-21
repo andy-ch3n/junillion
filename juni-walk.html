@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juni Walk — points meter</title>
+<style>
+  :root {
+    --concrete: #cfd0cc;
+    --concrete-dark: #b9bab5;
+    --joint: #9d9a92;
+    --pink: #e8a3a8;
+    --pink-dark: #c97f86;
+    --ink: #2b2b2b;
+    --hedge: #6f8f4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f6f3ee;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+    gap: 20px;
+  }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .sub { margin: 0; color: #6b6660; font-size: .95rem; text-align: center; }
+
+  /* ---------- the walk ---------- */
+  .walk {
+    width: min(960px, 100%);
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .hedge {
+    height: 34px;
+    background:
+      radial-gradient(circle at 10px 26px, #7fa055 14px, transparent 15px) 0 0/28px 34px,
+      radial-gradient(circle at 22px 30px, #5f7f3c 13px, transparent 14px) 0 0/28px 34px,
+      var(--hedge);
+  }
+  .sidewalk {
+    position: relative;
+    height: 170px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), var(--joint) calc(20% - 2px) 20%),
+      linear-gradient(180deg, var(--concrete) 0%, var(--concrete-dark) 100%);
+  }
+  .curb { height: 14px; background: #a9a8a2; border-top: 2px solid #8f8d86; }
+
+  .leaf {
+    position: absolute; width: 12px; height: 8px;
+    background: #b7793d; border-radius: 60% 10% 60% 10%; opacity: .8;
+  }
+
+  .marker {
+    position: absolute; top: 10px;
+    transform: translateX(-50%);
+    font-size: .8rem; font-weight: 600; color: #6b6660;
+    text-align: center; white-space: nowrap;
+  }
+  .marker::after {
+    content: ""; display: block; margin: 4px auto 0;
+    width: 2px; height: 14px; background: #8d897f; border-radius: 2px;
+  }
+  .marker.hit { color: var(--pink-dark); }
+  .marker.hit::after { background: var(--pink-dark); }
+
+  .juni {
+    position: absolute; left: 0; bottom: 18px;
+    width: 150px; height: 104px;
+    will-change: transform;
+  }
+  .juni svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* walking cycle */
+  .leg { transform-box: fill-box; transform-origin: 50% 0; }
+  .walking .leg.a { animation: swing .36s ease-in-out infinite; }
+  .walking .leg.b { animation: swing .36s ease-in-out infinite reverse; }
+  .walking .body-bob { animation: bob .18s ease-in-out infinite alternate; }
+  .walking .ear { animation: flop .36s ease-in-out infinite; }
+  @keyframes swing { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+  @keyframes flop { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+  .ear { transform-box: fill-box; transform-origin: 30% 10%; }
+
+  .tail { transform-box: fill-box; transform-origin: 100% 100%; }
+  .walking .tail, .happy .tail { animation: wag .22s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+
+  .sniff .head { animation: sniff .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+  @keyframes sniff { from { transform: rotate(0); } to { transform: rotate(16deg); } }
+
+  .badge {
+    position: absolute; bottom: 118px;
+    transform: translate(-50%, 8px) scale(.6);
+    opacity: 0;
+    background: #fff; border: 2px solid var(--pink); color: var(--pink-dark);
+    font-weight: 800; padding: 6px 12px; border-radius: 999px;
+    transition: opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1);
+    white-space: nowrap; pointer-events: none;
+  }
+  .badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* ---------- demo controls ---------- */
+  .panel {
+    width: min(960px, 100%);
+    background: #fff; border-radius: 14px; padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    display: grid; gap: 14px;
+  }
+  .q { font-weight: 700; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 240px; font: inherit; padding: 10px 12px;
+    border: 1.5px solid #d8d3cb; border-radius: 10px;
+  }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    padding: 10px 14px; border-radius: 10px; border: 0;
+    background: var(--pink); color: #fff;
+  }
+  button.ghost { background: #f1ece5; color: var(--ink); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .result { min-height: 1.4em; color: #6b6660; }
+</style>
+</head>
+<body>
+
+<h1>Juni's walk</h1>
+<p class="sub">The rarer the answer, the farther Juni walks. 1 pt is a few steps; 5 pts is the end of the block.</p>
+
+<div class="walk" id="walk">
+  <div class="hedge"></div>
+  <div class="sidewalk" id="sidewalk">
+    <div class="juni" id="juni">
+      <svg viewBox="0 0 150 104" aria-label="Juni the dog">
+        <!-- leash trailing back to the owner, off to the upper left -->
+        <path d="M104 46 C 70 10, 20 -10, -400 -60" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round"/>
+        <!-- far-side legs (darker, behind body) -->
+        <g class="leg b" ><rect x="34" y="60" width="9" height="30" rx="4" fill="#111"/><ellipse cx="39" cy="90" rx="6" ry="3.5" fill="#e9e9e6"/></g>
+        <g class="leg a" ><rect x="96" y="60" width="9" height="30" rx="4" fill="#111"/><ellipse cx="102" cy="90" rx="6" ry="3.5" fill="#e9e9e6"/></g>
+        <g class="body-bob">
+          <!-- tail -->
+          <path class="tail" d="M28 48 C 16 44, 10 34, 8 24 C 14 32, 20 38, 30 42 Z" fill="#141414"/>
+          <!-- body: long and low -->
+          <rect x="24" y="36" width="88" height="30" rx="15" fill="#161616"/>
+          <!-- white chest -->
+          <path d="M104 52 C 110 56, 112 64, 106 68 C 102 64, 100 58, 104 52 Z" fill="#f2f2ef"/>
+          <!-- harness -->
+          <path d="M88 36 L 96 36 L 100 66 L 92 66 Z" fill="var(--pink)" stroke="var(--pink-dark)" stroke-width="1"/>
+          <path d="M74 37 L 98 37" stroke="var(--pink)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="98" cy="40" r="3" fill="none" stroke="#9a9a9a" stroke-width="1.6"/>
+          <!-- head -->
+          <g class="head">
+            <path d="M104 40 C 104 26, 116 18, 126 20 C 132 21, 136 26, 140 30 L 148 34 C 150 36, 149 39, 146 39 L 128 42 C 120 46, 110 48, 104 44 Z" fill="#161616"/>
+            <ellipse cx="147" cy="35.5" rx="2.6" ry="2" fill="#000"/>
+            <circle cx="131" cy="27" r="2" fill="#2a1a10"/>
+            <circle cx="131.6" cy="26.4" r=".6" fill="#fff"/>
+            <!-- folded ear -->
+            <path class="ear" d="M116 22 C 112 18, 108 20, 108 26 C 108 32, 112 36, 117 34 C 119 30, 119 26, 116 22 Z" fill="#0c0c0c"/>
+          </g>
+        </g>
+        <!-- near-side legs -->
+        <g class="leg a"><rect x="40" y="60" width="10" height="31" rx="4.5" fill="#1b1b1b"/><ellipse cx="46" cy="91" rx="6.5" ry="3.8" fill="#fafaf7"/></g>
+        <g class="leg b"><rect x="102" y="60" width="10" height="31" rx="4.5" fill="#1b1b1b"/><ellipse cx="108" cy="91" rx="6.5" ry="3.8" fill="#fafaf7"/></g>
+        <!-- shadow -->
+        <ellipse cx="74" cy="97" rx="50" ry="4" fill="rgba(0,0,0,.12)"/>
+      </svg>
+    </div>
+    <div class="badge" id="badge"></div>
+  </div>
+  <div class="curb"></div>
+</div>
+
+<div class="panel">
+  <div class="q" id="question">Name a city we've traveled to together in the past 5 years</div>
+  <form id="form" autocomplete="off">
+    <input type="text" id="answer" placeholder="Type an answer…">
+    <button type="submit">Walk!</button>
+  </form>
+  <div class="row">
+    <span style="color:#6b6660;font-size:.9rem;margin-right:4px">Try a score:</span>
+    <button class="ghost" data-pts="0">0</button>
+    <button class="ghost" data-pts="1">1</button>
+    <button class="ghost" data-pts="2">2</button>
+    <button class="ghost" data-pts="3">3</button>
+    <button class="ghost" data-pts="4">4</button>
+    <button class="ghost" data-pts="5">5</button>
+  </div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+/* ---------- Q1 answers, from questions.md ---------- */
+const ANSWERS = {
+  5: ["Puigpunyent", "Deià|Deia", "Sóller|Soller", "San Sebastián|San Sebastian|Donostia", "Phu Quoc|Phú Quốc"],
+  4: ["Palma de Mallorca|Palma|Mallorca", "Tainan", "Keelung", "Kaohsiung|Kaoshiung|Gaoxiong|Kao", "Barcelona"],
+  3: ["Salt Lake City|SLC|Salt Lake", "Indio", "Madrid", "Taipei", "Carmel|Carmel by the Sea"],
+  2: ["Ho Chi Minh City|Saigon|HCMC", "Tokyo", "Las Vegas|Vegas", "Riverside", "Seattle", "Big Bear Lake|Big Bear"],
+  1: ["New York City|NYC|New York|Manhattan", "San Diego", "Los Angeles|LA", "Rosemead", "El Monte", "Santa Ana"],
+};
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function lev(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function score(guess) {
+  const g = norm(guess);
+  if (!g) return null;
+  for (const pts of [5,4,3,2,1])
+    for (const entry of ANSWERS[pts]) {
+      const names = entry.split("|");
+      for (const n of names) {
+        const t = norm(n);
+        const tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : 2;   // typo-tolerant
+        if (lev(g, t) <= tol) return { pts, name: names[0] };
+      }
+    }
+  return { pts: 0, name: null };
+}
+
+/* ---------- the walk ---------- */
+const MAX_PTS = 5;
+const sidewalk = document.getElementById("sidewalk");
+const juni = document.getElementById("juni");
+const badge = document.getElementById("badge");
+let x = 0, anim = null;
+
+const START_PAD = 16;
+function trackLen() { return sidewalk.clientWidth - juni.clientWidth - START_PAD * 2; }
+function xFor(pts) { return START_PAD + trackLen() * (pts / MAX_PTS); }
+function noseX(px) { return px + juni.clientWidth * 0.97; }
+
+// distance markers sit where Juni's nose stops for each score
+function drawMarkers() {
+  sidewalk.querySelectorAll(".marker").forEach(m => m.remove());
+  for (let p = 1; p <= MAX_PTS; p++) {
+    const m = document.createElement("div");
+    m.className = "marker"; m.dataset.pts = p;
+    m.textContent = p === 1 ? "1 pt" : p + " pts";
+    m.style.left = noseX(xFor(p)) + "px";
+    sidewalk.appendChild(m);
+  }
+}
+function scatterLeaves() {
+  for (let i = 0; i < 14; i++) {
+    const l = document.createElement("div");
+    l.className = "leaf";
+    l.style.left = (Math.random() * 98) + "%";
+    l.style.top = (40 + Math.random() * 110) + "px";
+    l.style.transform = `rotate(${Math.random() * 360}deg)`;
+    sidewalk.prepend(l);
+  }
+}
+function place(px) { x = px; juni.style.transform = `translateX(${px}px)`; }
+
+function setState(cls) {
+  juni.classList.remove("walking", "happy", "sniff");
+  if (cls) juni.classList.add(cls);
+}
+
+function walkTo(pts) {
+  cancelAnimationFrame(anim);
+  badge.classList.remove("show");
+  sidewalk.querySelectorAll(".marker").forEach(m => m.classList.remove("hit"));
+
+  // reset to the start, then walk
+  place(START_PAD);
+  if (pts <= 0) {
+    setState("sniff");
+    showBadge("0 pts", noseX(x));
+    return Promise.resolve();
+  }
+  const target = xFor(pts);
+  const dist = target - x;
+  const speed = 230;                                  // px per second, a steady trot
+  const dur = Math.max(600, (dist / speed) * 1000);
+  const t0 = performance.now(), from = x;
+  setState("walking");
+
+  return new Promise(resolve => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      const e = t < .85 ? t / .85 * .94 : .94 + (1 - Math.pow(1 - (t - .85) / .15, 2)) * .06;  // steady, then ease to a stop
+      place(from + dist * e);
+      if (t < 1) { anim = requestAnimationFrame(step); return; }
+      setState("happy");
+      const m = sidewalk.querySelector(`.marker[data-pts="${pts}"]`);
+      if (m) m.classList.add("hit");
+      showBadge(`+${pts} ${pts === 1 ? "pt" : "pts"}`, noseX(x) - juni.clientWidth / 2);
+      resolve();
+    };
+    anim = requestAnimationFrame(step);
+  });
+}
+function showBadge(text, left) {
+  badge.textContent = text;
+  badge.style.left = left + "px";
+  requestAnimationFrame(() => badge.classList.add("show"));
+}
+
+/* ---------- demo wiring ---------- */
+const result = document.getElementById("result");
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = score(document.getElementById("answer").value);
+  if (!r) return;
+  result.textContent = r.pts ? `${r.name}: ${r.pts} ${r.pts === 1 ? "pt" : "pts"}` : "Not on the list. Juni's just sniffing around.";
+  walkTo(r.pts);
+});
+document.querySelectorAll("[data-pts]").forEach(b =>
+  b.addEventListener("click", () => { result.textContent = ""; walkTo(+b.dataset.pts); }));
+
+window.addEventListener("resize", () => { drawMarkers(); place(START_PAD); badge.classList.remove("show"); setState(""); });
+scatterLeaves();
+drawMarkers();
+place(START_PAD);
+
+// expose for the quiz: JuniWalk.walkTo(points) → Promise that resolves when she stops
+window.JuniWalk = { walkTo };
+</script>
+</body>
+</html>
