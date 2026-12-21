@@ -44,6 +44,14 @@ Hint: any release year counts. Movies don't count.
 - 10 pts: Minecraft; Fortnite; Mario Kart 8 Deluxe (Mario Kart, Mario Kart 8); Pokémon (Pokemon); Animal Crossing (Animal Crossing: New Horizons, ACNH, New Horizons); Call of Duty (Warzone, COD, Call of Duty Warzone); Candy Crush; League of Legends (League, LoL); Wordle; Zelda (Breath of the Wild, Tears of the Kingdom, BOTW, TOTK, Legend of Zelda); The Sims (Sims, Sims 4, The Sims 4)
 - NOT on the list: Baldur's Gate 3 (scores 0)
 
+## 6. Name a GROCERY STORE
+- 100 pts: Wholesome Choice; Super King Markets (Super King); Rancho San Miguel; Big Saver Foods (Big Saver); Jons Marketplace (Jons); Arirang Market; Sunrise Mart; Seiyu; Daiei; Hankook Supermarket; Ranch Market; Golden Farms
+- 85 pts: Nijiya Market (Nijiya); Zion Market (Zion); Lotte Plaza Market (Lotte Plaza, Lotte Mart); Galleria Market; Hannam Chain (Hannam); Hong Kong Supermarket; Shun Fat Supermarket (Shun Fat); Island Pacific (Island Pacific Seafood Market); Marina Farms; Clark's Nutrition (Clarks Nutrition); Barons Market (Barons); Mollie Stone's (Mollie Stones); Nob Hill Foods (Nob Hill); Hannaford; Shaw's (Shaws); Acme; Weis Markets (Weis); Ingles; Bashas' (Bashas); Key Food; Fairway Market (Fairway); Fresh Thyme
+- 60 pts: Tokyo Central (Marukai); Seafood City; El Super; Superior Grocers; Food Lion; Giant; Stop & Shop (Stop and Shop); Meijer; Harris Teeter; Fry's (Frys); Fred Meyer; King Soopers; ShopRite; Hy-Vee (HyVee); Piggly Wiggly; Winn-Dixie (Winn Dixie); Lucky (Lucky Supermarkets); Save Mart; Raley's (Raleys); QFC; Jewel-Osco (Jewel Osco); Market Basket; Smith's (Smiths); Natural Grocers; Fresh Market (The Fresh Market); Mother's Market (Mothers Market); Lazy Acres; Uwajimaya
+- 30 pts: 99 Ranch (99 Ranch Market, Ranch 99); H Mart (HMart); Stater Bros. (Stater Bros, Staters); Smart & Final (Smart and Final); Food 4 Less (Food For Less); Pavilions; Gelson's (Gelsons); Erewhon; Sam's Club (Sams Club); Amazon Fresh; Grocery Outlet; WinCo (WinCo Foods); Publix; H-E-B (HEB); Wegmans; Mitsuwa (Mitsuwa Marketplace); Northgate (Northgate Market); Cardenas (Cardenas Markets); Vallarta (Vallarta Supermarkets); Fresh & Easy (Fresh and Easy); Bristol Farms
+- 10 pts: Trader Joe's (TJ's, Trader Joes); Costco (Costco Wholesale); Whole Foods (Whole Foods Market); Ralphs; Vons; Albertsons; Walmart (Walmart Supercenter); Target; Sprouts (Sprouts Farmers Market); Safeway; Kroger; Aldi
+- NOTE: generic question, tiered by how common each is among SoCal guests. Any real store not listed scores 0, so add ones your friends would say.
+
 ## Still needed
-- 2 more questions (to reach 7)
+- 1 more question to reach 7 (or play 6 prompts)
 - Names, wedding date, colors/theme
