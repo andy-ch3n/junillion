@@ -68,14 +68,6 @@
     width: min(760px, 92vw); display: flex; flex-direction: column; gap: 14px;
     padding-bottom: 28px;
   }
-  .who { display: grid; gap: 6px; }
-  .who label { font-family: "Silkscreen", monospace; font-size: 12px; letter-spacing: .3em; color: var(--pink-soft); }
-  .who input { font-family: "VT323", monospace; font-size: 24px; color: var(--cream); background: rgba(36,18,28,.92);
-    border: 4px solid var(--mint); padding: 10px 14px; outline: none; }
-  .who input:focus { box-shadow: 0 0 18px rgba(79,209,217,.45); }
-  .who.need input { border-color: var(--pink); animation: shake .3s steps(3); }
-  @keyframes shake { 33% { transform: translateX(-6px); } 66% { transform: translateX(6px); } }
-
   .begin {
     display: flex; align-items: center; justify-content: center; gap: 22px;
     padding: 26px 18px; text-decoration: none; color: var(--cream);
@@ -113,10 +105,6 @@
 </header>
 
 <main class="menu" id="menu">
-  <form class="who" id="who" autocomplete="off">
-    <label for="name">YOUR NAME</label>
-    <input id="name" maxlength="24" placeholder="so it shows on the leaderboard" required>
-  </form>
   <a class="begin" id="begin" href="juni-walk.html">
     <span class="arrow">▶</span><span>BEGIN JUNI'S JOURNEY</span><span class="arrow">◀</span>
   </a>
@@ -322,19 +310,6 @@ function layout() {
 
 /* ---------- host link: …#host opens the host dashboard ---------- */
 if (location.hash === "#host") location.replace("juni-walk.html#host");
-
-/* ---------- name first: it's carried to the game page ---------- */
-const nameEl = document.getElementById("name"), who = document.getElementById("who"), beginEl = document.getElementById("begin");
-try { nameEl.value = localStorage.getItem("juni-name") || ""; } catch (e) {}
-const go = e => {
-  e.preventDefault();
-  const n = nameEl.value.trim();
-  if (!n) { who.classList.remove("need"); void who.offsetWidth; who.classList.add("need"); nameEl.focus(); return; }
-  try { localStorage.setItem("juni-name", n.slice(0, 24)); } catch (er) {}
-  location.href = beginEl.href;
-};
-beginEl.addEventListener("click", go);
-who.addEventListener("submit", go);
 
 addEventListener("resize", () => { clearTimeout(window.__r); window.__r = setTimeout(layout, 120); });
 layout();
