@@ -459,6 +459,11 @@ function judge(guess, qi = cur) {
     const pre = words.slice(0, n).join("");
     if (pre.length >= 4 && I.loose.has(pre)) return I.loose.get(pre);
   }
+  const raw = guess.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/).filter(Boolean);
+  for (let n = raw.length - 1; n >= 1; n--) {                  // same, with nothing dropped: "kitchen aid mixer"
+    const pre = norm(raw.slice(0, n).join(" "));
+    if (pre.length >= 4 && I.exact.has(pre)) return I.exact.get(pre);
+  }
   let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
   for (const [k, tier, name] of I.list) {
     const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : 2;

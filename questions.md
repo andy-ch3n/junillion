@@ -52,6 +52,13 @@ Hint: any release year counts. Movies don't count.
 - 10 pts: Trader Joe's (TJ's, Trader Joes); Costco (Costco Wholesale); Whole Foods (Whole Foods Market); Ralphs; Vons; Albertsons; Walmart (Walmart Supercenter); Target; Sprouts (Sprouts Farmers Market); Safeway; Kroger; Aldi
 - NOTE: generic question, tiered by how common each is among SoCal guests. Any real store not listed scores 0, so add ones your friends would say.
 
+## 7. Name a KITCHEN APPLIANCE BRAND
+- 100 pts: La Marzocco; Lelit; Rocket Espresso; Rancilio; La Cornue; Gaggenau; Liebherr; AGA; Signature Kitchen Suite; Brava; Tovala; Moulinex; Morphy Richards; Buffalo; Nutricook; Spinn; Wolf Gourmet
+- 85 pts: Balmuda; Fellow; Moccamaster (Technivorm); Ooni; Anova; Thermomix; Kenwood; Russell Hobbs; Dualit; Gaggia; Bertazzoni; BlueStar (Blue Star); Monogram; ZLINE (Z Line); Hestan; Typhur; NuWave (Nu Wave); Dreo; Xiaomi; Siemens
+- 60 pts: Thermador; Café (Cafe Appliances, GE Cafe, GE Café); Fisher & Paykel (Fisher and Paykel); Dacor; JennAir (Jenn-Air, Jenn Air); Electrolux; Haier; Amana; Hotpoint; Sharp; Toshiba; Cuckoo; Tiger; Tatung; Aroma; Chefman; Krups; Mr. Coffee (Mr Coffee); Bella; Gourmia; Proctor Silex; Sunbeam; Hisense; Midea; Insignia; T-fal (Tefal, Tfal); Beko; Rival
+- 30 pts: Hamilton Beach; Oster; Frigidaire; Bosch; Maytag; Kenmore; Black+Decker (Black and Decker, Black & Decker); Panasonic; Zojirushi; Smeg; Sub-Zero (Subzero, Sub Zero); Wolf; Viking; Miele; Dash; Crock-Pot (Crockpot, Crock Pot); NutriBullet (Nutri Bullet); Magic Bullet; De'Longhi (DeLonghi, Delonghi); Philips; Cosori
+- 10 pts: KitchenAid (Kitchen Aid); Samsung; LG; Whirlpool; GE (General Electric, GE Appliances); Ninja; Cuisinart; Instant Pot (Instant, InstantPot); Keurig; Vitamix; Breville; Nespresso
+- NOTE: generic question, tiered by how common each brand is among guests.
+
 ## Still needed
-- 1 more question to reach 7 (or play 6 prompts)
 - Names, wedding date, colors/theme
