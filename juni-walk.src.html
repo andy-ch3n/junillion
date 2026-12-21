@@ -432,7 +432,7 @@ function lev(a, b) {
 }
 // filler words people add or drop: "Ayer Coffee" = Ayer, "Maru" = Maru Coffee, "Office" = The Office
 const FILLER = new Set(["the", "a", "an", "cafe", "coffee", "restaurant", "bakery", "kitchen", "eatery", "co", "company",
-  "market", "supermarket", "marketplace", "foods", "shop", "house", "bar", "and"]);
+  "market", "supermarket", "marketplace", "foods", "shop", "house", "bar", "and", "airport", "international", "intl", "regional", "municipal"]);
 const coreWords = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "")
   .split(/[^a-z0-9]+/).filter(w => w && !FILLER.has(w));
 const core = s => coreWords(s).join("");
