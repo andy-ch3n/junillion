@@ -714,12 +714,8 @@ for (let i = 0; i < 16; i++) {
 
 /* ---------- the dive card: total score, distance, prompt pips (like Krillion's HUD) ---------- */
 const PROMPTS = QUESTIONS.length;
-// each guest gets the regular questions in their own random order; exact-answer bonus questions stay last
-const ORDER = (() => {
-  const reg = QUESTIONS.map((q, i) => i).filter(i => !QUESTIONS[i].exact), bonus = QUESTIONS.map((q, i) => i).filter(i => QUESTIONS[i].exact);
-  for (let i = reg.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [reg[i], reg[j]] = [reg[j], reg[i]]; }
-  return [...reg, ...bonus];
-})();
+// everyone plays the questions in questions.md order; exact-answer bonus questions always come last
+const ORDER = [...QUESTIONS.keys()].filter(i => !QUESTIONS[i].exact).concat([...QUESTIONS.keys()].filter(i => QUESTIONS[i].exact));
 const MAXPTS = QUESTIONS.reduce((a, q) => a + Math.max(...q.answers.map(x => TIERS[x[1]].pts)), 0);
 // Krillion's final bands (0–150, 151–250, 251–350, 351–449, 450+ out of 700), scaled to this many prompts, dog version
 const RANKS = [[450, "ONE IN A JUNILLION", "gold"], [351, "BURIED BONE", "dig"], [251, "PUP CUP", "cup"], [151, "TENNIS BALL", "ball"], [0, "KIBBLE", "kibble"]]
