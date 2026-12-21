@@ -1,6 +1,6 @@
 # Wedding Trivia — Questions
 
-Settings: 20 seconds per question · typed answers · typo-tolerant matching · shared leaderboard
+Settings: 30 seconds per question · typed answers · typo-tolerant matching · shared leaderboard
 
 Scoring (Krillion's point values, dog version): 5 pts tier = Golden Bone 100 (One in a Junillion) · 4 = Buried Bone 85 · 3 = Pup Cup 60 · 2 = Tennis Ball 30 · 1 = Kibble 10 · not on the list = 0
 
