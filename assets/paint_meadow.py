@@ -195,22 +195,6 @@ def island(c, x, y, w, falls=True):
         c.line_to(fx + 8 * S, top + L); c.curve_to(fx + 5 * S, top + L * .6, fx + 4 * S, top + L * .3, fx + 4 * S, top)
         c.close_path(); c.fill()
 
-s, c = surf()
-island(c, X(.34), Y(.29), X(.10))
-island(c, X(.62), Y(.17), X(.055), falls=True)
-island(c, X(.06), Y(.47), X(.04), falls=False)
-r, a = to_np(s)
-# atmospheric tint: islands sit in warm haze
-r = r * 0.85 + a * np.array(hexc("#f3b6a8")[:3]) * 0.15
-img = over(img, r, a)
-# waterfall mist glow
-s, c = surf()
-for (x, y, rr) in [(X(.34) + X(.03), Y(.29) + X(.19), X(.04)), (X(.62) + X(.0165), Y(.17) + X(.1), X(.025))]:
-    g = cairo.RadialGradient(x, y, 0, x, y, rr)
-    g.add_color_stop_rgba(0, 1, .95, .97, .45); g.add_color_stop_rgba(1, 1, .95, .97, 0)
-    c.set_source(g); c.arc(x, y, rr, 0, 2 * math.pi); c.fill()
-r, a = to_np(s); img = over(img, r, a)
-
 # ---------------- mid hills + distant castle ----------------
 s, c = surf()
 def hill_path(c, y0, amps, seed):
