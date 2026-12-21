@@ -34,10 +34,11 @@
 
 <style>
   .field {
-    width: min(960px, 100%); aspect-ratio: 432 / 247; position: relative; overflow: hidden;
+    width: min(960px, 100%); aspect-ratio: 432 / 247; position: relative; overflow: hidden; background: #2b1a3a;
     border: 4px solid var(--pink); box-shadow: 0 0 0 3px rgba(255,111,174,.25), 0 0 24px rgba(255,111,174,.35);
-    background: url("{{BG}}") 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
   }
+  .world { position: absolute; left: 0; top: 0; will-change: transform;
+    background: url("{{BG}}") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
   .front-grass { position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none;
     background: url("{{FG}}") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
   .juni { position: absolute; left: 0; top: 0; z-index: 2; image-rendering: pixelated; background-repeat: no-repeat; pointer-events: none; }
@@ -101,10 +102,12 @@
     <div class="pips"><div id="pips"></div><small id="plabel">PROMPT 1 OF 7</small></div>
     <div class="hp score"><small>SCORE</small><b id="score">0</b></div>
   </div>
-  <div class="shadow" id="shadow"></div>
-  <div class="juni" id="juni"></div>
-  <canvas class="item" id="item" width="10" height="10"></canvas>
-  <div class="front-grass" id="grass"></div>
+  <div class="world" id="world">
+    <div class="shadow" id="shadow"></div>
+    <div class="juni" id="juni"></div>
+    <canvas class="item" id="item" width="10" height="10"></canvas>
+    <div class="front-grass" id="grass"></div>
+  </div>
   <div class="fx" id="fx"></div>
   <div class="badge" id="badge"></div>
 </div>
@@ -125,6 +128,30 @@
   .row button { border-color: rgba(255,182,214,.35); font-size: 13px; padding: 8px 10px; }
   .result { min-height: 1.2em; color: var(--pink-soft); }
   .back { color: var(--mint); font-family: "Silkscreen", monospace; font-size: 13px; letter-spacing: .1em; text-decoration: none; }
+
+  /* ---------- phones: the game fills the screen ---------- */
+  @media (max-width: 640px) {
+    body { padding: 0 0 calc(16px + env(safe-area-inset-bottom)); gap: 0; }
+    h1, .sub { display: none; }
+    .field { width: 100%; border: 0; border-bottom: 3px solid var(--pink); box-shadow: none; }
+    .hud { padding: 0 2%; }
+    .hp { font-size: 12px; min-width: 7.2em; padding: .5em .7em .55em; }
+    .hp b { font-size: 2em; }
+    .pips small { font-size: 9px; letter-spacing: .2em; }
+    .pips i { width: 11px; }
+    .badge { font-size: 13px; top: 30%; }
+    .tier { font-size: 10px; }
+    .panel { width: 100%; border: 0; box-shadow: none; background: transparent; padding: 14px 14px 0; gap: 12px; }
+    .q { font-size: 17px; line-height: 1.35; padding: 12px 14px; background: rgba(58,30,44,.8); border-left: 4px solid var(--pink); }
+    form { flex-wrap: nowrap; }
+    input { flex: 1 1 auto; min-width: 0; font-size: 20px; border-color: var(--mint); }
+    form button { flex: none; background: var(--pink); border-color: var(--pink); color: #fff; padding: 9px 16px; }
+    .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .row::-webkit-scrollbar { display: none; }
+    .row button { flex: none; }
+    .row span { display: none; }
+    .back { margin-top: 18px; }
+  }
 </style>
 <div class="panel">
   <div class="q">Name a city we've traveled to together in the past 5 years</div>
@@ -234,8 +261,8 @@ const SIT = { src: "{{SIT}}", w: 40, h: 34, frames: 2, feet: 33, nose: 36 };
 const STAND = 3;                                           // all-paws-down frame of the gallop
 const START = -4, END = ART_W - RUN.w - 22;
 const field = document.getElementById("field"), juni = document.getElementById("juni"), shadow = document.getElementById("shadow");
-const badge = document.getElementById("badge"), grass = document.getElementById("grass");
-let S = 2, x = START, anim = null, wag = null;
+const badge = document.getElementById("badge"), grass = document.getElementById("grass"), world = document.getElementById("world");
+let S = 2, x = START, anim = null, wag = null, ZOOM = 1, curLeft = START, cam = 0;
 
 const xFor = pts => START + (END - START) * (pts / MAX);
 const noseAt = xx => xx + RUN.nose;
@@ -244,7 +271,12 @@ const sitCenter = xx => sitLeft(xx) + SIT.w / 2;
 const itemEl = document.getElementById("item");
 
 function layout() {
-  S = field.clientWidth / ART_W;
+  // phones: zoom the meadow in and let the camera follow her, so she stays big
+  ZOOM = innerWidth < 640 ? 2.1 : 1;
+  const viewW = field.clientWidth;
+  S = viewW * ZOOM / ART_W;
+  world.style.width = ART_W * S + "px"; world.style.height = ART_H * S + "px";
+  field.style.aspectRatio = "auto"; field.style.height = Math.round(ART_H * S) + "px";
   document.documentElement.style.setProperty("--s", S + "px");
   grass.style.top = (206 * S) + "px"; grass.style.height = (17 * S) + "px";
   field.querySelectorAll(".tier").forEach(t => t.remove());
@@ -254,9 +286,9 @@ function layout() {
     el.textContent = t.pts;
     el.style.left = Math.min(ART_W - 10, sitCenter(xFor(t.pts))) * S + "px";
     el.style.top = (GROUND + 6) * S + "px";
-    field.appendChild(el);
+    world.appendChild(el);
   });
-  pose("run", STAND); place(START);
+  pose("run", STAND); place(START); cam = 0; world.style.transform = "translateX(0)";
 }
 function pose(kind, frame) {
   const P = kind === "sit" ? SIT : RUN;
@@ -272,10 +304,21 @@ function place(xx) {
   const sit = juni.dataset.kind === "sit";
   const left = sit ? sitLeft(xx) : Math.round(xx);   // she sits where her nose stopped
   juni.style.transform = `translateX(${left * S}px)`;
+  curLeft = left;
   shadow.style.left = (left + (sit ? 8 : 12)) * S + "px";
   shadow.style.width = (sit ? 26 : 38) * S + "px";
   shadow.style.top = (GROUND + 1) * S + "px";
 }
+
+function cameraLoop() {
+  const viewW = field.clientWidth, maxCam = Math.max(0, ART_W * S - viewW);
+  const target = Math.min(maxCam, Math.max(0, (curLeft + 32) * S - viewW * 0.42));
+  cam += (target - cam) * 0.14;
+  if (Math.abs(target - cam) < .3) cam = target;
+  world.style.transform = `translateX(${-Math.round(cam)}px)`;
+  requestAnimationFrame(cameraLoop);
+}
+requestAnimationFrame(cameraLoop);
 
 function sitDown() {
   pose("sit", 0); place(x);
