@@ -203,6 +203,8 @@
   .sum .act { display: grid; gap: 10px; }
   .sum .act button { min-height: 54px; font-size: 15px; letter-spacing: .2em; }
   #sumCopy { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 0 18px rgba(255,111,174,.45); }
+  .act .again { background: var(--mint); border-color: var(--mint); color: var(--choc); }
+  .act .tostart { background: transparent; border-color: rgba(255,244,230,.3); color: rgba(255,244,230,.8); }
   #sumBoard { background: var(--gold); border-color: var(--gold); color: var(--choc); box-shadow: 0 0 18px rgba(255,211,77,.4); }
   .wait { text-align: center; font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .16em; line-height: 1.7; color: var(--mint);
     border: 2px dashed rgba(79,209,217,.4); padding: 12px; }
@@ -219,6 +221,7 @@
   .gate p { color: var(--pink-soft); font-size: 19px; line-height: 1.2; }
   .gate input { font-size: 22px; }
   .gate button { min-height: 52px; background: var(--pink); color: #fff; font-size: 15px; letter-spacing: .2em; }
+  .gate button.gback { min-height: 40px; background: transparent; color: rgba(255,244,230,.7); border-color: rgba(255,244,230,.25); font-size: 11px; }
 
   /* ---------- leaderboard ---------- */
   .board .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; text-align: center; }
@@ -290,6 +293,8 @@
       <button id="sumCopy">COPY RESULT</button>
       <div class="wait" id="sumWait">SAVING YOUR RESULTS…</div>
       <button id="sumBoard" hidden>SEE LEADERBOARD ♛</button>
+      <button id="sumAgain" class="again">PLAY AGAIN ↺</button>
+      <button class="tostart">◀ BACK TO START</button>
     </div>
   </div>
 </div>
@@ -300,6 +305,7 @@
     <p>Put your name so it shows on the leaderboard. You get one run: 30 seconds a prompt.</p>
     <input type="text" id="gateName" maxlength="24" placeholder="your name" required>
     <button type="submit">LET'S GO ▶</button>
+    <button type="button" class="gback" id="gateBack">◀ BACK TO START</button>
   </form>
 </div>
 
@@ -322,7 +328,7 @@
       <ol class="blist" id="blist"></ol>
     </section>
     <p class="note" id="boardNote"></p>
-    <div class="act"><button id="boardMine" hidden>MY SCORECARD</button></div>
+    <div class="act"><button id="boardMine" hidden>MY SCORECARD</button><button id="boardAgain" class="again" hidden>PLAY AGAIN ↺</button><button class="tostart">◀ BACK TO START</button></div>
   </div>
 </div>
 
@@ -418,7 +424,7 @@
   <div class="suggest" id="suggest" aria-live="polite" hidden></div>
   <div class="tried" id="tried" aria-live="polite"></div>
   <div class="row" id="tryRow"><span>try a tier:</span></div>
-  <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button></div>
+  <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button><button id="toStart">◀ BACK TO START</button></div>
   <div class="result" id="result"></div>
 </div>
 
@@ -1052,6 +1058,10 @@ const Store = {
     const run = () => cb(this._local("juni-state") || {});
     run(); addEventListener("storage", run); addEventListener("juni-local", run);
   },
+  async deleteMine() {
+    if (this.mode === "db") return this.db.doc("results/" + this.myId).delete();
+    const all = this._local("juni-results") || {}; delete all[this.myId]; this._local("juni-results", all); dispatchEvent(new Event("juni-local"));
+  },
   async clearResults(ids) {
     if (this.mode === "db") { for (const id of ids) await this.db.doc("results/" + id).delete(); return; }
     this._local("juni-results", {}); dispatchEvent(new Event("juni-local"));
@@ -1132,8 +1142,22 @@ function renderBoard() {
   });
   $("boardNote").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "player" : "players"} · ${Store.mode === "db" ? "live results" : "results saved on this device"}` : "No results yet.";
   $("boardMine").hidden = !submitted || HOSTING;
+  $("boardAgain").hidden = HOSTING;
+  document.querySelectorAll("#board .tostart").forEach(b => b.hidden = HOSTING);
 }
 $("sumBoard").addEventListener("click", showBoard);
+// guests: back to the start screen any time; play again wipes only their own score
+const goStart = () => { location.href = (location.protocol === "file:" ? "start.html" : "index.html"); };
+$("toStart").addEventListener("click", goStart);
+$("gateBack").addEventListener("click", goStart);
+document.querySelectorAll(".tostart").forEach(b => b.addEventListener("click", goStart));
+async function playAgain(btn) {
+  btn.textContent = "RESETTING…";
+  try { if (submitted) await Store.deleteMine(); } catch (e) { btn.textContent = "COULDN'T RESET"; return; }
+  goStart();
+}
+$("sumAgain").addEventListener("click", e => playAgain(e.currentTarget));
+$("boardAgain").addEventListener("click", e => playAgain(e.currentTarget));
 $("boardMine").addEventListener("click", () => { $("board").hidden = true; $("summary").hidden = false; });
 
 // host dashboard: START GAME lets guests in; END GAME reveals the leaderboard; RESTART GAME wipes results back to the lobby
