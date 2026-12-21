@@ -459,6 +459,8 @@ const INDEX = QUESTIONS.map(Q => {
   for (const [name, tier, alts] of Q.answers) for (const n of [name, ...alts]) {
     const k = norm(n); if (!k) continue;
     if (!exact.has(k) || exact.get(k).tier < tier) exact.set(k, { tier, name });
+    const k2 = norm(n.replace(/^the\s+/i, ""));          // "Office" = The Office, no confirm needed
+    if (k2 && k2 !== k && k2.length >= 2 && !exact.has(k2)) exact.set(k2, { tier, name });
     const c = core(n);
     if (c.length >= 3 && (!loose.has(c) || loose.get(c).tier < tier)) loose.set(c, { tier, name });
     list.push([k, tier, name]);
@@ -471,6 +473,8 @@ function judge(guess, qi = cur) {
   const I = INDEX[qi];
   if (QUESTIONS[qi].exact) return I.exact.has(g) ? { ...I.exact.get(g), how: "exact" } : { tier: 0, name: null };   // one right answer, spelled exactly
   if (I.exact.has(g)) return { ...I.exact.get(g), how: "exact" };
+  const gThe = norm(guess.replace(/^\s*the\s+/i, ""));        // "The Costco" = Costco
+  if (gThe !== g && I.exact.has(gThe)) return { ...I.exact.get(gThe), how: "exact" };
   const words = coreWords(guess), c = words.join("");
   if (c.length >= 3 && I.loose.has(c)) return { ...I.loose.get(c), how: "fix" };
   // extra words on the end: "Tokyo Japan", "Din Tai Fung Irvine", "Taylor Swift concert"
