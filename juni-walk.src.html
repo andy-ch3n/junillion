@@ -343,6 +343,11 @@
   input:focus { outline: none; border-color: var(--pink); }
   input.nope { border-color: var(--pink) !important; animation: nope .32s steps(4); }
   @keyframes nope { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+  .suggest { font-size: 19px; color: var(--cream); padding: 6px 10px; background: rgba(79,209,217,.14); border-left: 3px solid var(--mint); }
+  .suggest[hidden] { display: none; }
+  .suggest b { color: var(--mint); font-weight: 400; }
+  .suggest kbd { font-family: "Silkscreen", monospace; font-size: 11px; color: var(--choc); background: var(--mint); padding: 1px 6px; margin: 0 2px; }
+  input.sugg { border-color: var(--mint) !important; box-shadow: 0 0 12px rgba(79,209,217,.35); }
   .tried { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
   .tried:empty { display: none; }
   .tried span { font-size: 18px; padding: 1px 8px; color: rgba(255,244,230,.6); text-decoration: line-through; text-decoration-color: var(--pink);
@@ -410,6 +415,7 @@
     <input type="text" id="answer" placeholder="type an answer…">
     <button type="submit">FETCH!</button>
   </form>
+  <div class="suggest" id="suggest" aria-live="polite" hidden></div>
   <div class="tried" id="tried" aria-live="polite"></div>
   <div class="row" id="tryRow"><span>try a tier:</span></div>
   <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button></div>
@@ -463,25 +469,25 @@ let cur = 0;                                     // which question is on screen
 function judge(guess, qi = cur) {
   const g = norm(guess); if (!g) return null;
   const I = INDEX[qi];
-  if (QUESTIONS[qi].exact) return I.exact.get(g) || { tier: 0, name: null };   // one right answer, spelled exactly
-  if (I.exact.has(g)) return I.exact.get(g);
+  if (QUESTIONS[qi].exact) return I.exact.has(g) ? { ...I.exact.get(g), how: "exact" } : { tier: 0, name: null };   // one right answer, spelled exactly
+  if (I.exact.has(g)) return { ...I.exact.get(g), how: "exact" };
   const words = coreWords(guess), c = words.join("");
-  if (c.length >= 3 && I.loose.has(c)) return I.loose.get(c);
+  if (c.length >= 3 && I.loose.has(c)) return { ...I.loose.get(c), how: "fix" };
   // extra words on the end: "Tokyo Japan", "Din Tai Fung Irvine", "Taylor Swift concert"
   for (let n = words.length - 1; n >= 1; n--) {
     const pre = words.slice(0, n).join("");
-    if (pre.length >= 4 && I.loose.has(pre)) return I.loose.get(pre);
+    if (pre.length >= 4 && I.loose.has(pre)) return { ...I.loose.get(pre), how: "fix" };
   }
   const raw = guess.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/).filter(Boolean);
   for (let n = raw.length - 1; n >= 1; n--) {                  // same, with nothing dropped: "kitchen aid mixer"
     const pre = norm(raw.slice(0, n).join(" "));
-    if (pre.length >= 4 && I.exact.has(pre)) return I.exact.get(pre);
+    if (pre.length >= 4 && I.exact.has(pre)) return { ...I.exact.get(pre), how: "fix" };
   }
   // the start of a name: "tokyo rev" → Tokyo Revengers, "chance the" → Chance the Rapper (only if just one answer fits)
   if (g.length >= 4) {
     const hits = new Map();
     for (const [k, tier, name] of I.list) if (k.startsWith(g)) hits.set(name, tier);
-    if (hits.size === 1) { const [[name, tier]] = hits; return { tier, name }; }
+    if (hits.size === 1) { const [[name, tier]] = hits; return { tier, name, how: "fix" }; }
   }
   let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
   for (const [k, tier, name] of I.list) {
@@ -490,7 +496,7 @@ function judge(guess, qi = cur) {
     const d = lev(g, k);
     if (d <= tol && (!best || d < best.d || (d === best.d && tier > best.tier))) best = { d, tier, name };
   }
-  return best ? { tier: best.tier, name: best.name } : { tier: 0, name: null };
+  return best ? { tier: best.tier, name: best.name, how: "fix" } : { tier: 0, name: null };
 }
 
 /* ---------- pixel icons for each tier ---------- */
@@ -784,7 +790,7 @@ async function play(tier, info = {}) {
     }, 380);
     setTimeout(() => {                         // band clearing: the next question slides in
       document.body.classList.remove("running");
-      busy = false; drawHud(); $("tried").innerHTML = "";
+      busy = false; drawHud(); $("tried").innerHTML = ""; clearSuggest();
       const q = $("q"); q.classList.remove("enter"); void q.offsetWidth; q.classList.add("enter");
       startTimer();
       if (!MOBILE) $("answer").focus();
@@ -953,14 +959,32 @@ document.getElementById("form").addEventListener("submit", e => {
     if (!tried.childElementCount) { const l = document.createElement("b"); l.textContent = "NOT ON THE LIST:"; tried.appendChild(l); }
     const t = document.createElement("span"); t.textContent = typed.slice(0, 40); tried.appendChild(t);
     result.textContent = "Not on the list. Keep guessing!";
+    clearSuggest();
     input.value = "";                                   // clear it so they can type the next guess right away
     input.focus();
     return;
   }
+  if (r.tier && r.how !== "exact") {                 // autocorrect: suggest it, a second Enter / FETCH locks it in
+    const sug = $("suggest");
+    sug.innerHTML = "";
+    sug.append("Did you mean ");
+    const nm = document.createElement("b"); nm.textContent = r.name; sug.appendChild(nm);
+    sug.append("? Press ");
+    const k = document.createElement("kbd"); k.textContent = MOBILE ? "FETCH!" : "ENTER"; sug.appendChild(k);
+    sug.append(" to lock it in.");
+    sug.hidden = false;
+    input.value = r.name; input.classList.add("sugg");
+    input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+    SFX.tick();
+    return;
+  }
+  clearSuggest();
   result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not quite.";
   play(r.tier, { answer: r.name, typed });
   document.getElementById("answer").value = "";
 });
+function clearSuggest() { $("suggest").hidden = true; $("answer").classList.remove("sugg"); }
+document.getElementById("answer").addEventListener("input", clearSuggest);
 const soundBtn = document.getElementById("sound");
 const paintSound = () => { soundBtn.textContent = soundOn ? "♪ SOUND ON" : "♪ SOUND OFF"; soundBtn.setAttribute("aria-pressed", soundOn); };
 paintSound();
