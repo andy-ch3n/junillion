@@ -115,7 +115,8 @@
 <style>
   .panel { width: min(960px, 100%); display: grid; gap: 14px; padding: 18px;
     background: rgba(58,30,44,.7); border: 3px solid var(--mint); box-shadow: 0 0 16px rgba(79,209,217,.25); }
-  .q { font-family: "Silkscreen", monospace; font-size: clamp(14px, 2vw, 18px); letter-spacing: .04em; }
+  .q { font-family: "Silkscreen", monospace; font-size: clamp(14px, 2vw, 18px); letter-spacing: .04em; transition: opacity .3s, transform .3s; }
+  .q small { display: block; font-size: .62em; letter-spacing: .32em; color: var(--pink); margin-bottom: .5em; }
   form { display: flex; gap: 8px; flex-wrap: wrap; }
   input { flex: 1 1 240px; font: inherit; font-size: 22px; color: var(--cream); background: var(--choc);
     border: 3px solid rgba(255,182,214,.45); padding: 8px 12px; }
@@ -129,32 +130,43 @@
   .result { min-height: 1.2em; color: var(--pink-soft); }
   .back { color: var(--mint); font-family: "Silkscreen", monospace; font-size: 13px; letter-spacing: .1em; text-decoration: none; }
 
-  /* ---------- phones: the game fills the screen ---------- */
+  /* ---------- phones: full-screen meadow, controls float on top like Krillion ---------- */
   @media (max-width: 640px) {
-    body { padding: 0 0 calc(16px + env(safe-area-inset-bottom)); gap: 0; }
-    h1, .sub { display: none; }
-    .field { width: 100%; border: 0; border-bottom: 3px solid var(--pink); box-shadow: none; }
-    .hud { padding: 0 2%; }
-    .hp { font-size: 12px; min-width: 7.2em; padding: .5em .7em .55em; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { padding: 0; gap: 0; display: block; }
+    h1, .sub, .back { display: none; }
+    .field { position: fixed; inset: 0; width: 100%; height: 100% !important; border: 0; box-shadow: none;
+      background: linear-gradient(rgb(23,19,47) 50%, rgb(58,98,60) 50%); }
+    .hud { padding: env(safe-area-inset-top) 2% 0; }
+    .hp { font-size: 12px; min-width: 7.2em; padding: .5em .7em .55em; background: rgba(24,12,20,.55);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     .hp b { font-size: 2em; }
     .pips small { font-size: 9px; letter-spacing: .2em; }
     .pips i { width: 11px; }
-    .badge { font-size: 13px; top: 30%; }
+    .badge { font-size: 14px; top: 24%; background: rgba(36,18,28,.82); }
     .tier { font-size: 10px; }
-    .panel { width: 100%; border: 0; box-shadow: none; background: transparent; padding: 14px 14px 0; gap: 12px; }
-    .q { font-size: 17px; line-height: 1.35; padding: 12px 14px; background: rgba(58,30,44,.8); border-left: 4px solid var(--pink); }
-    form { flex-wrap: nowrap; }
-    input { flex: 1 1 auto; min-width: 0; font-size: 20px; border-color: var(--mint); }
+
+    .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; width: 100%; padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+      background: none; border: 0; box-shadow: none; gap: 8px; transition: transform .15s; }
+    .q { position: fixed; left: 12px; right: 12px; top: calc(78px + env(safe-area-inset-top)); z-index: 9;
+      font-size: 18px; line-height: 1.35; padding: 14px 16px 16px; color: #fff;
+      background: rgba(24,12,20,.58); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+      border: 2px solid rgba(255,182,214,.3); box-shadow: 4px 4px 0 rgba(0,0,0,.25); }
+    body.running .q { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    form { flex-wrap: nowrap; padding: 8px; background: rgba(24,12,20,.62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+      border: 2px solid rgba(79,209,217,.45); }
+    input { flex: 1 1 auto; min-width: 0; font-size: 20px; background: rgba(36,18,28,.7); border-color: rgba(79,209,217,.6); }
     form button { flex: none; background: var(--pink); border-color: var(--pink); color: #fff; padding: 9px 16px; }
-    .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; }
     .row::-webkit-scrollbar { display: none; }
-    .row button { flex: none; }
     .row span { display: none; }
-    .back { margin-top: 18px; }
+    .row button { flex: none; font-size: 11px; padding: 6px 9px; min-height: 36px;
+      background: rgba(24,12,20,.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+    .result { display: none; }
   }
 </style>
 <div class="panel">
-  <div class="q">Name a city we've traveled to together in the past 5 years</div>
+  <div class="q" id="q"><small id="qlabel">PROMPT 1 OF 7</small>Name a city we've traveled to together in the past 5 years</div>
   <form id="form" autocomplete="off">
     <input type="text" id="answer" placeholder="type an answer…">
     <button type="submit">FETCH!</button>
@@ -262,7 +274,7 @@ const STAND = 3;                                           // all-paws-down fram
 const START = -4, END = ART_W - RUN.w - 22;
 const field = document.getElementById("field"), juni = document.getElementById("juni"), shadow = document.getElementById("shadow");
 const badge = document.getElementById("badge"), grass = document.getElementById("grass"), world = document.getElementById("world");
-let S = 2, x = START, anim = null, wag = null, ZOOM = 1, curLeft = START, cam = 0;
+let S = 2, x = START, anim = null, wag = null, MOBILE = false, curLeft = START, cam = 0, curFrame = STAND;
 
 const xFor = pts => START + (END - START) * (pts / MAX);
 const noseAt = xx => xx + RUN.nose;
@@ -272,11 +284,20 @@ const itemEl = document.getElementById("item");
 
 function layout() {
   // phones: zoom the meadow in and let the camera follow her, so she stays big
-  ZOOM = innerWidth < 640 ? 2.1 : 1;
   const viewW = field.clientWidth;
-  S = viewW * ZOOM / ART_W;
+  MOBILE = innerWidth < 640;
+  if (MOBILE) {
+    // full screen: the lawn sits just above the floating answer bar, sky fills the rest
+    const H = field.clientHeight, bar = document.querySelector(".panel").offsetHeight;
+    S = Math.max(viewW / ART_W, Math.min(2.9, (H - bar - 10) / (GROUND + 16)));
+    world.style.top = Math.max(0, (H - bar - 10) - (GROUND + 16) * S) + "px";
+    field.style.aspectRatio = ""; field.style.height = "";
+  } else {
+    S = viewW / ART_W;
+    world.style.top = "0px";
+    field.style.aspectRatio = "auto"; field.style.height = Math.round(ART_H * S) + "px";
+  }
   world.style.width = ART_W * S + "px"; world.style.height = ART_H * S + "px";
-  field.style.aspectRatio = "auto"; field.style.height = Math.round(ART_H * S) + "px";
   document.documentElement.style.setProperty("--s", S + "px");
   grass.style.top = (206 * S) + "px"; grass.style.height = (17 * S) + "px";
   field.querySelectorAll(".tier").forEach(t => t.remove());
@@ -288,7 +309,8 @@ function layout() {
     el.style.top = (GROUND + 6) * S + "px";
     world.appendChild(el);
   });
-  pose("run", STAND); place(START); cam = 0; world.style.transform = "translateX(0)";
+  pose(juni.dataset.kind || "run", curFrame); place(x);
+  grass.style.top = (206 * S) + "px"; grass.style.height = (17 * S) + "px";
 }
 function pose(kind, frame) {
   const P = kind === "sit" ? SIT : RUN;
@@ -297,6 +319,7 @@ function pose(kind, frame) {
   juni.style.backgroundImage = `url("${P.src}")`;
   juni.style.backgroundSize = `${P.w * P.frames * S}px ${P.h * S}px`;
   juni.style.backgroundPosition = `${-frame * P.w * S}px 0`;
+  curFrame = frame;
   juni.style.top = (GROUND - P.feet) * S + "px";
 }
 function place(xx) {
@@ -323,16 +346,19 @@ requestAnimationFrame(cameraLoop);
 function sitDown() {
   pose("sit", 0); place(x);
   let f = 0; clearInterval(wag);
-  wag = setInterval(() => { f ^= 1; juni.style.backgroundPosition = `${-f * SIT.w * S}px 0`; }, 230);
+  wag = setInterval(() => { f ^= 1; curFrame = f; juni.style.backgroundPosition = `${-f * SIT.w * S}px 0`; }, 230);
 }
 
 function showItem(key) {
   const g = itemEl.getContext("2d"); g.clearRect(0, 0, 10, 10);
   g.drawImage(iconCanvas(key), 0, 0);
   // drop it right in front of her front paws
+  placeItem();
+  itemEl.classList.remove("show"); void itemEl.offsetWidth; itemEl.classList.add("show");
+}
+function placeItem() {
   itemEl.style.left = Math.min(ART_W - 9, sitLeft(x) + SIT.w + 4) * S + "px";
   itemEl.style.top = (GROUND - 14) * S + "px";
-  itemEl.classList.remove("show"); void itemEl.offsetWidth; itemEl.classList.add("show");
 }
 function showBadge(html, cls) {
   badge.className = "badge " + (cls || "");
@@ -418,6 +444,7 @@ function drawHud() {
   $("pips").innerHTML = Array.from({ length: PROMPTS }, (_, i) =>
     `<i class="${i < n ? (game.results[i] ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
   $("plabel").textContent = n >= PROMPTS ? "DIVE COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
+  $("qlabel").textContent = `PROMPT ${Math.min(n + 1, PROMPTS)} OF ${PROMPTS}`;
 }
 function countUp(el, from, to, fmt) {
   const t0 = performance.now(), dur = 700;
@@ -442,10 +469,17 @@ function record(pts) {
 let busy = false;
 async function play(tier) {
   if (busy) return; busy = true;
+  document.activeElement?.blur();                       // drop the phone keyboard so the meadow shows
+  document.body.classList.add("running");
   if (game.results.length >= PROMPTS) { game.total = 0; game.results = []; $("score").textContent = "0"; $("dist").textContent = "0m"; drawHud(); }
   const pts = await walkTo(tier);
   record(pts);
-  setTimeout(() => busy = false, 500);
+  const final = game.results.length >= PROMPTS;
+  setTimeout(() => {
+    busy = false;
+    if (MOBILE && !final) { badge.classList.remove("show"); document.body.classList.remove("running"); }
+  }, MOBILE ? 2600 : 500);
+  if (!MOBILE) document.body.classList.remove("running");
 }
 drawHud();
 
@@ -473,7 +507,17 @@ soundBtn.addEventListener("click", () => {
   ensureAudio(); if (soundOn) SFX.checkpoint(3);
 });
 
-new ResizeObserver(() => { cancelAnimationFrame(anim); clearInterval(wag); badge.classList.remove("show"); itemEl.classList.remove("show"); layout(); }).observe(field);
+new ResizeObserver(() => { layout(); if (itemEl.classList.contains("show")) placeItem(); }).observe(field);
+
+// phones: keep the answer bar above the on-screen keyboard
+const panel = document.querySelector(".panel");
+if (window.visualViewport) {
+  const lift = () => {
+    const kb = MOBILE ? Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) : 0;
+    panel.style.transform = kb ? `translateY(${-kb}px)` : "";
+  };
+  visualViewport.addEventListener("resize", lift); visualViewport.addEventListener("scroll", lift);
+}
 
 // for the quiz: call JuniWalk.unlockAudio() inside the answer's submit handler, then
 // JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
