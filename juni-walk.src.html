@@ -704,13 +704,18 @@ async function play(tier, info = {}) {
   const pts = await walkTo(tier);
   record(pts, { tier, ...info });
   const final = game.results.length >= PROMPTS;
+  if (final) { busy = false; return; }
+  // once the score has had its moment, move on to the next prompt by itself
   setTimeout(() => {
+    badge.classList.remove("show"); itemEl.classList.remove("show"); clearInterval(wag);
+    field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
+    pose("run", STAND); place(START);
+    document.body.classList.remove("running");
+    $("result").textContent = "";
     busy = false;
-    if (final) return;
-    if (MOBILE) { badge.classList.remove("show"); document.body.classList.remove("running"); }
     startTimer();
-  }, MOBILE ? 2600 : 1200);
-  if (!MOBILE) document.body.classList.remove("running");
+    if (!MOBILE) $("answer").focus();
+  }, 2600);
 }
 
 /* ---------- the end-of-journey scorecard (Krillion's results screen, Juniland version) ---------- */
