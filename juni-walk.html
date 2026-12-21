@@ -240,7 +240,8 @@
   .hostp .phase i.done { background: var(--gold); }
   .hostp .phase b { font-weight: 400; font-size: 18px; color: #fff; letter-spacing: .1em; }
   .hostp .phase span { margin-left: auto; font-size: 11px; color: var(--gold); letter-spacing: .12em; }
-  .hostp .hbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hostp .hbtns { display: grid; gap: 8px; }
+  .hostp .hbtns:not(:has(button:not([hidden]))) { display: none; }
   .hostp .hbtns button { min-height: 50px; font-size: 13px; background: var(--gold); border-color: var(--gold); color: var(--choc); }
   .hostp .hbtns button.alt { background: transparent; color: var(--gold); }
   .hostp .hbtns button[hidden] { display: none; }
@@ -293,9 +294,7 @@
       <div class="phase"><i id="phaseDot"></i><b id="phaseText">LOBBY</b><span id="hostInfo"></span></div>
       <div class="hbtns">
         <button id="hostStart">START GAME ▶</button>
-        <button id="hostClose">TIME'S UP ♛</button>
-        <button id="hostOpen" class="alt">REOPEN</button>
-        <button id="hostReset" class="alt">NEW GAME</button>
+        <button id="hostClose">END GAME ♛</button>
       </div>
       <p class="hmsg" id="hostMsg"></p>
       <div class="finished" id="finished"></div>
@@ -959,7 +958,7 @@ function drawWait() {
   if (!submitted) { w.textContent = "SAVING YOUR RESULTS…"; return; }
   const n = everyone.length;
   if ((phase() === "done")) { w.innerHTML = `TIME'S UP! <b>${n}</b> ${n === 1 ? "PLAYER" : "PLAYERS"} ON THE BOARD`; $("sumBoard").hidden = false; }
-  else { w.innerHTML = `✓ RESULTS SUBMITTED<br><b>${n}</b> ${n === 1 ? "PLAYER HAS" : "PLAYERS HAVE"} FINISHED.<br>THE LEADERBOARD OPENS WHEN THE HOST CALLS TIME.`; $("sumBoard").hidden = true; }
+  else { w.innerHTML = `✓ RESULTS SUBMITTED<br><b>${n}</b> ${n === 1 ? "PLAYER HAS" : "PLAYERS HAVE"} FINISHED.<br>THE LEADERBOARD OPENS WHEN THE HOST ENDS THE GAME.`; $("sumBoard").hidden = true; }
 }
 
 function ranked() {
@@ -1013,7 +1012,7 @@ function renderBoard() {
 $("sumBoard").addEventListener("click", showBoard);
 $("boardMine").addEventListener("click", () => { $("board").hidden = true; $("summary").hidden = false; });
 
-// host dashboard: start the game, call time (reveals the board), reopen, or wipe for a new game
+// host dashboard: one game per link. START GAME lets guests in; END GAME reveals the leaderboard to everyone
 const setPhase = async ph => {
   $("hostMsg").textContent = "";
   try { await Store.setState({ phase: ph, at: Date.now() }); }
@@ -1021,21 +1020,13 @@ const setPhase = async ph => {
 };
 $("hostStart").addEventListener("click", () => setPhase("live"));
 $("hostClose").addEventListener("click", () => setPhase("done"));
-$("hostOpen").addEventListener("click", () => setPhase("live"));
-let resetArmed = 0;
-$("hostReset").addEventListener("click", async () => {
-  if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); $("hostReset").textContent = "TAP AGAIN TO WIPE"; setTimeout(() => $("hostReset").textContent = "NEW GAME", 4000); return; }
-  resetArmed = 0; $("hostReset").textContent = "NEW GAME";
-  try { await Store.clearResults(everyone.map(r => r.id).filter(Boolean)); await Store.setState({ phase: "lobby", at: Date.now() }); $("hostMsg").textContent = "Cleared. Everyone can play a fresh game."; }
-  catch (e) { $("hostMsg").textContent = "Couldn't clear the results: only the page's owner can."; }
-});
 function drawHost() {
   if (!HOSTING) return;
   const ph = phase();
-  $("phaseText").textContent = { lobby: "LOBBY: GUESTS ARE WAITING", live: "GAME IS LIVE", done: "TIME'S UP: BOARD REVEALED" }[ph];
+  $("phaseText").textContent = { lobby: "NOT STARTED: GUESTS ARE WAITING", live: "GAME IS LIVE", done: "GAME OVER: LEADERBOARD REVEALED" }[ph];
   $("phaseDot").className = ph;
   $("hostInfo").textContent = `${everyone.length} FINISHED`;
-  $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live"; $("hostOpen").hidden = ph !== "done";
+  $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live";
   const fin = $("finished"); fin.innerHTML = "";
   ranked().forEach(r => { const t = document.createElement("span"); t.textContent = r.name; fin.appendChild(t); });
   document.body.classList.toggle("reveal", ph === "done");
