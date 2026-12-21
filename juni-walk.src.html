@@ -46,7 +46,8 @@
   .tier { position: absolute; z-index: 4; transform: translateX(-50%); pointer-events: none;
     font-family: "Silkscreen", monospace; font-size: clamp(8px, 1.15vw, 12px); line-height: 1; color: #fff; text-align: center;
     background: rgba(36,18,28,.72); padding: 2px 4px; white-space: nowrap; }
-  .tier.hit { background: var(--pink); }
+  .tier.passed { background: var(--mint); color: var(--choc); }
+  .tier.hit { background: var(--pink); color: #fff; }
   .item { position: absolute; z-index: 4; width: calc(var(--s) * 14); height: calc(var(--s) * 14); image-rendering: pixelated;
     transform: translate(-50%, 0) scale(0); pointer-events: none; }
   .item.show { animation: pop .45s steps(5) forwards, hop 1s steps(2) .5s 3; }
@@ -63,8 +64,26 @@
     animation: fall var(--d) steps(40) infinite; animation-delay: var(--delay); }
   @keyframes fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--h)); } }
 
+  .hud { position: absolute; z-index: 7; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: start; padding: 0 4%; pointer-events: none; font-family: "Silkscreen", monospace; }
+  .hp { justify-self: center; min-width: 8.5em; padding: .45em .9em .5em; background: rgba(36,18,28,.86); color: #fff;
+    font-size: clamp(9px, 1.6vw, 16px); clip-path: polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px));
+    border-bottom: 3px solid rgba(255,182,214,.3); }
+  .hp small { display: block; font-size: .62em; letter-spacing: .35em; color: var(--pink-soft); }
+  .hp b { display: block; font-size: 1.9em; line-height: 1.05; font-weight: 400; }
+  .hp.dist b { color: var(--mint); }
+  .hp.score { text-align: right; } .hp.score b { color: var(--pink); }
+  .hp b.bump { animation: bump .35s steps(3); }
+  @keyframes bump { 50% { transform: scale(1.25); } }
+  .pips { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: .7em; }
+  .pips div { display: flex; gap: 3px; }
+  .pips i { width: clamp(9px, 1.6vw, 15px); aspect-ratio: 1; background: rgba(36,18,28,.85); border: 2px solid rgba(255,255,255,.25); }
+  .pips i.now { background: var(--pink); border-color: #fff; }
+  .pips i.done { background: var(--gold); border-color: rgba(36,18,28,.85); }
+  .pips i.zero { background: #6b5a66; border-color: rgba(36,18,28,.85); }
+  .pips small { font-size: clamp(7px, 1.05vw, 11px); letter-spacing: .3em; color: #fff; text-shadow: 1px 1px 0 rgba(36,18,28,.8); }
   .badge {
-    position: absolute; z-index: 6; left: 50%; top: 9%; transform: translateX(-50%) scale(.4); opacity: 0;
+    position: absolute; z-index: 6; left: 50%; top: 26%; transform: translateX(-50%) scale(.4); opacity: 0;
     display: flex; flex-direction: column; align-items: center; gap: .25em; text-align: center;
     font-family: "Silkscreen", monospace; font-size: clamp(11px, 2vw, 20px); letter-spacing: .08em;
     background: rgba(36,18,28,.88); color: #fff; border: 4px solid var(--gold); padding: .6em 1.2em; white-space: nowrap;
@@ -77,6 +96,11 @@
   .badge.miss b { color: var(--pink-soft); }
 </style>
 <div class="field" id="field">
+  <div class="hud">
+    <div class="hp dist"><small>DISTANCE</small><b id="dist">0m</b></div>
+    <div class="pips"><div id="pips"></div><small id="plabel">PROMPT 1 OF 7</small></div>
+    <div class="hp score"><small>SCORE</small><b id="score">0</b></div>
+  </div>
   <div class="shadow" id="shadow"></div>
   <div class="juni" id="juni"></div>
   <canvas class="item" id="item" width="10" height="10"></canvas>
@@ -109,6 +133,7 @@
     <button type="submit">FETCH!</button>
   </form>
   <div class="row" id="tryRow"><span>try a tier:</span></div>
+  <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button></div>
   <div class="result" id="result"></div>
 </div>
 <a class="back" href="index.html">◀ BACK TO START</a>
@@ -172,6 +197,35 @@ function iconCanvas(key) {
   ic.map.forEach((row, y) => [...row].forEach((ch, x) => { if (ic.pal[ch]) { g.fillStyle = ic.pal[ch]; g.fillRect(x, y, 1, 1); } }));
   return c;
 }
+
+/* ---------- arcade sounds (Web Audio, no files) ---------- */
+let ac = null, soundOn = true;
+try { soundOn = localStorage.getItem("juni-sound") !== "0"; } catch (e) {}
+function ensureAudio() {                       // must run inside a click/submit handler
+  if (!soundOn) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; }
+}
+function tone(freq, start, dur, { type = "square", vol = .06, slide = 0 } = {}) {
+  if (!ac || !soundOn) return;
+  const t = ac.currentTime + start, o = ac.createOscillator(), v = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  // coin "bling" as she passes a checkpoint, a step higher each time
+  checkpoint(i) { const f = [988, 1175, 1319, 1568, 1760][i - 1] || 1319; tone(f, 0, .07); tone(f * 1.5, .07, .16); },
+  step() { tone(140, 0, .035, { type: "triangle", vol: .05, slide: -60 }); },
+  go() { tone(392, 0, .08); tone(523, .08, .08); tone(784, .16, .14); },
+  sit(tier) {
+    const scale = [523, 659, 784, 1047, 1319, 1568];
+    const n = 2 + tier;                                   // rarer tier → longer fanfare
+    for (let k = 0; k < n; k++) tone(scale[k % scale.length] * (k >= 6 ? 2 : 1), k * .085, .12);
+    if (tier >= 5) { [1047, 1319, 1568, 2093].forEach((f, k) => tone(f, .6 + k * .07, .22, { vol: .07 })); tone(2093, .95, .5, { type: "triangle", vol: .08 }); }
+  },
+  miss() { tone(392, 0, .22, { type: "sawtooth", vol: .05, slide: -60 }); tone(330, .24, .22, { type: "sawtooth", vol: .05, slide: -60 }); tone(262, .48, .45, { type: "sawtooth", vol: .05, slide: -90 }); },
+};
 
 /* ---------- scene geometry, all in art pixels (the meadow is 432 wide) ---------- */
 const ART_W = 432, ART_H = 247, GROUND = 214;            // paws touch the lawn here
@@ -248,11 +302,13 @@ function walkTo(tier) {
   badge.classList.remove("show");
   field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit"));
   itemEl.classList.remove("show");
+  field.querySelectorAll(".tier").forEach(t => t.classList.remove("passed"));
   pose("run", STAND); place(START);
 
   const T = TIERS[tier];
   if (!T) {                                     // not on the list: she just sits down where she is
     setTimeout(sitDown, 250);
+    SFX.miss();
     showBadge("<b>0</b>NO SCENT<i>not on the list</i>", "miss");
     return Promise.resolve(0);
   }
@@ -261,15 +317,26 @@ function walkTo(tier) {
   const totalFrames = Math.max(1, Math.round(dist / stride)) * RUN.frames;
   const dur = Math.max(700, dist / 190 * 1000 + 300);
   const t0 = performance.now();
+  let passed = 0, lastCycle = 0;
+  SFX.go();
   return new Promise(resolve => {
     const step = now => {
       const t = Math.min(1, (now - t0) / dur);
       const e = t < .12 ? .06 * (t / .12) ** 2 : t < .8 ? .06 + (t - .12) / .68 * .82 : .88 + (1 - (1 - (t - .8) / .2) ** 2) * .12;
       const frame = t < 1 ? (STAND + Math.floor(e * totalFrames)) % RUN.frames : STAND;
       pose("run", frame); place(START + dist * e);
+      const cycle = Math.floor(e * totalFrames / 4.5);              // two paw beats per stride
+      if (t < 1 && cycle !== lastCycle) { lastCycle = cycle; SFX.step(); }
+      // checkpoints she runs past on the way to her spot
+      while (passed + 1 < tier && sitCenter(x) >= sitCenter(xFor(TIERS[passed + 1].pts))) {
+        passed++;
+        SFX.checkpoint(passed);
+        field.querySelector(`.tier[data-tier="${passed}"]`)?.classList.add("passed");
+      }
       if (t < 1) { anim = requestAnimationFrame(step); return; }
       setTimeout(() => {
         sitDown();
+        SFX.sit(tier);
         field.querySelector(`.tier[data-tier="${tier}"]`)?.classList.add("hit");
         showItem(T.icon);
         showBadge(`<b>+${T.pts}</b>${T.name}${T.title ? `<i>${T.title}</i>` : ""}`);
@@ -297,24 +364,78 @@ for (let i = 0; i < 16; i++) {
   fx.appendChild(p);
 }
 
+/* ---------- the dive card: total score, distance, prompt pips (like Krillion's HUD) ---------- */
+const PROMPTS = 7;
+// Krillion's final bands (0–150, 151–250, 251–350, 351–449, 450+), dog version
+const RANKS = [[450, "ONE IN A JUNILLION"], [351, "BURIED BONE"], [251, "PUP CUP"], [151, "TENNIS BALL"], [0, "KIBBLE"]];
+const game = { total: 0, results: [] };
+const $ = id => document.getElementById(id);
+function drawHud() {
+  const n = game.results.length;
+  $("pips").innerHTML = Array.from({ length: PROMPTS }, (_, i) =>
+    `<i class="${i < n ? (game.results[i] ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
+  $("plabel").textContent = n >= PROMPTS ? "DIVE COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
+}
+function countUp(el, from, to, fmt) {
+  const t0 = performance.now(), dur = 700;
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  const tick = now => { const t = Math.min(1, (now - t0) / dur); el.textContent = fmt(Math.round(from + (to - from) * t)); if (t < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function record(pts) {
+  if (game.results.length >= PROMPTS) { game.total = 0; game.results = []; $("score").textContent = "0"; $("dist").textContent = "0m"; }
+  const before = game.total;
+  game.total += pts; game.results.push(pts);
+  countUp($("score"), before, game.total, v => v);
+  countUp($("dist"), before * 10, game.total * 10, v => v.toLocaleString() + "m");
+  drawHud();
+  if (game.results.length === PROMPTS) setTimeout(() => {
+    const rank = RANKS.find(([min]) => game.total >= min)[1];
+    showBadge(`<i>FINAL SCORE</i><b>${game.total}</b>${rank}<i>${(game.total * 10).toLocaleString()}m journey</i>`);
+    SFX.sit(5);
+  }, 1600);
+}
+// one prompt at a time: a new answer waits for her to finish sitting
+let busy = false;
+async function play(tier) {
+  if (busy) return; busy = true;
+  if (game.results.length >= PROMPTS) { game.total = 0; game.results = []; $("score").textContent = "0"; $("dist").textContent = "0m"; drawHud(); }
+  const pts = await walkTo(tier);
+  record(pts);
+  setTimeout(() => busy = false, 500);
+}
+drawHud();
+
 /* ---------- demo wiring ---------- */
 const result = document.getElementById("result"), tryRow = document.getElementById("tryRow");
 [0, 1, 2, 3, 4, 5].forEach(i => {
   const b = document.createElement("button");
   b.textContent = i ? `${TIERS[i].pts} ${TIERS[i].name}` : "MISS";
-  b.addEventListener("click", () => { result.textContent = ""; walkTo(i); });
+  b.addEventListener("click", () => { ensureAudio(); result.textContent = ""; play(i); });
   tryRow.appendChild(b);
 });
 document.getElementById("form").addEventListener("submit", e => {
-  e.preventDefault();
+  e.preventDefault(); ensureAudio();
   const r = judge(document.getElementById("answer").value); if (!r) return;
   result.textContent = r.tier ? `${r.name}: ${TIERS[r.tier].name}, ${TIERS[r.tier].pts} pts` : "Not on the list. Juni sits and waits.";
-  walkTo(r.tier);
+  play(r.tier);
+  document.getElementById("answer").value = "";
 });
+const soundBtn = document.getElementById("sound");
+const paintSound = () => { soundBtn.textContent = soundOn ? "♪ SOUND ON" : "♪ SOUND OFF"; soundBtn.setAttribute("aria-pressed", soundOn); };
+paintSound();
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn; paintSound();
+  try { localStorage.setItem("juni-sound", soundOn ? "1" : "0"); } catch (e) {}
+  ensureAudio(); if (soundOn) SFX.checkpoint(3);
+});
+
 new ResizeObserver(() => { cancelAnimationFrame(anim); clearInterval(wag); badge.classList.remove("show"); itemEl.classList.remove("show"); layout(); }).observe(field);
 
-// for the quiz: JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
-window.JuniWalk = { walkTo, TIERS };
+// for the quiz: call JuniWalk.unlockAudio() inside the answer's submit handler, then
+// JuniWalk.walkTo(tier 0–5) → Promise of the points, after she sits
+// JuniWalk.play(tier) does the same and also adds it to the score card; JuniWalk.game holds the totals
+window.JuniWalk = { walkTo, play, game, TIERS, unlockAudio: ensureAudio };
 }
 </script>
 </body>
