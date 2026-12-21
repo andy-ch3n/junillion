@@ -447,7 +447,7 @@ function judge(guess, qi = cur) {
   let best = null;                               // typo-tolerant: closest spelling wins, rarer tier breaks ties
   for (const [k, tier, name] of I.list) {
     const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : 2;
-    if (!tol || Math.abs(k.length - g.length) > tol) continue;
+    if (!tol || Math.abs(k.length - g.length) > tol || k[0] !== g[0]) continue;   // typos keep their first letter (K Mart ≠ H Mart)
     const d = lev(g, k);
     if (d <= tol && (!best || d < best.d || (d === best.d && tier > best.tier))) best = { d, tier, name };
   }
