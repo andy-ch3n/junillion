@@ -56,6 +56,21 @@
   @keyframes hop { 50% { transform: translate(-50%, calc(var(--s) * -3)) scale(1); } 0%, 100% { transform: translate(-50%, 0) scale(1); } }
 
   .fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  /* between prompts: a pixel band sweeps across, the scene resets behind it */
+  .wipe { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translateX(-110%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(90deg, var(--pink) 0 10px, #2a1530 10px calc(100% - 10px), var(--mint) calc(100% - 10px));
+    box-shadow: 0 0 0 4px rgba(36,18,28,.4); }
+  .wipe::before, .wipe::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px;
+    background: repeating-linear-gradient(#2a1530 0 8px, transparent 8px 16px); }
+  .wipe::before { right: -16px; } .wipe::after { left: -16px; }
+  .wipe b { font-family: "Silkscreen", monospace; font-weight: 700; font-size: clamp(28px, 6vw, 56px); color: #fff; letter-spacing: .08em;
+    text-shadow: -3px 0 0 var(--pink), 3px 0 0 var(--mint); }
+  .wipe small { font-family: "Silkscreen", monospace; font-size: clamp(9px, 1.4vw, 12px); letter-spacing: .25em; color: var(--pink-soft); }
+  .wipe.go { animation: wipe .9s steps(18) forwards; }
+  @keyframes wipe { 0% { transform: translateX(-110%); } 38%, 62% { transform: translateX(0); } 100% { transform: translateX(110%); } }
+  .q.enter { animation: qIn .45s steps(6) both; }
+  @keyframes qIn { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
   .fly { position: absolute; width: var(--s); height: var(--s); background: #fff3b0;
     box-shadow: 0 0 calc(var(--s) * 2) var(--s) rgba(255,220,120,.6);
     animation: drift var(--d) steps(14) infinite alternate, blink var(--t) steps(2) infinite; }
@@ -109,6 +124,7 @@
     <div class="front-grass" id="grass"></div>
   </div>
   <div class="fx" id="fx"></div>
+  <div class="wipe" id="wipe"><b></b><small>30 SECONDS · RARER ANSWERS GO FARTHER</small></div>
   <div class="badge" id="badge"></div>
 </div>
 
@@ -388,7 +404,6 @@
   <div class="row"><button id="sound" aria-pressed="true">♪ SOUND ON</button></div>
   <div class="result" id="result"></div>
 </div>
-<a class="back" href="index.html">◀ BACK TO START</a>
 
 <script>
 {
@@ -479,6 +494,7 @@ const SFX = {
   checkpoint(i) { const f = [988, 1175, 1319, 1568, 1760][i - 1] || 1319; tone(f, 0, .07); tone(f * 1.5, .07, .16); },
   step() { tone(140, 0, .035, { type: "triangle", vol: .05, slide: -60 }); },
   tick() { tone(880, 0, .05, { vol: .045 }); },
+  whoosh() { tone(220, 0, .28, { type: "triangle", vol: .06, slide: 700 }); tone(1320, .3, .09, { vol: .04 }); tone(1760, .38, .12, { vol: .04 }); },
   buzz() { tone(196, 0, .35, { type: "sawtooth", vol: .05, slide: -40 }); },
   go() { tone(392, 0, .08); tone(523, .08, .08); tone(784, .16, .14); },
   sit(tier) {
@@ -670,6 +686,7 @@ function drawHud() {
   $("pips").innerHTML = Array.from({ length: PROMPTS }, (_, i) =>
     `<i class="${i < n ? (game.results[i].pts ? "done" : "zero") : i === n ? "now" : ""}"></i>`).join("");
   $("plabel").textContent = n >= PROMPTS ? "JOURNEY COMPLETE" : `PROMPT ${n + 1} OF ${PROMPTS}`;
+  if (typeof busy !== "undefined" && busy) return;      // the next question waits for the wipe
   $("qlabel").textContent = `PROMPT ${cur + 1} OF ${PROMPTS}`;
   $("qtext").textContent = QUESTIONS[cur].q;
   $("qhint").textContent = QUESTIONS[cur].hint || "";
@@ -707,15 +724,24 @@ async function play(tier, info = {}) {
   if (final) { busy = false; return; }
   // once the score has had its moment, move on to the next prompt by itself
   setTimeout(() => {
-    badge.classList.remove("show"); itemEl.classList.remove("show"); clearInterval(wag);
-    field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
-    pose("run", STAND); place(START);
-    document.body.classList.remove("running");
-    $("result").textContent = "";
-    busy = false;
-    startTimer();
-    if (!MOBILE) $("answer").focus();
-  }, 2600);
+    const w = $("wipe");
+    w.querySelector("b").textContent = `PROMPT ${game.results.length + 1}`;
+    w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+    SFX.whoosh();
+    setTimeout(() => {                         // fully covered: reset the meadow behind the band
+      badge.classList.remove("show"); itemEl.classList.remove("show"); clearInterval(wag);
+      field.querySelectorAll(".tier").forEach(t => t.classList.remove("hit", "passed"));
+      pose("run", STAND); place(START);
+      $("result").textContent = "";
+    }, 380);
+    setTimeout(() => {                         // band clearing: the next question slides in
+      document.body.classList.remove("running");
+      busy = false; drawHud();
+      const q = $("q"); q.classList.remove("enter"); void q.offsetWidth; q.classList.add("enter");
+      startTimer();
+      if (!MOBILE) $("answer").focus();
+    }, 620);
+  }, 2400);
 }
 
 /* ---------- the end-of-journey scorecard (Krillion's results screen, Juniland version) ---------- */
@@ -1060,6 +1086,7 @@ $("gateForm").addEventListener("submit", e => {
   ensureAudio();
   if (phase() !== "live") { drawGate(); return; }
   $("gate").hidden = true;
+  const q = $("q"); q.classList.remove("enter"); void q.offsetWidth; q.classList.add("enter");
   startTimer();
 });
 (async () => {
