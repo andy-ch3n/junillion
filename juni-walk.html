@@ -220,6 +220,21 @@
   .gate h2 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: 22px; letter-spacing: .06em; color: #fff; text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
   .gate p { color: var(--pink-soft); font-size: 19px; line-height: 1.2; }
   .gate input { font-size: 22px; }
+  /* ---------- rules (after the name, before prompt 1) ---------- */
+  .gate .rules { width: min(440px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; gap: 12px; }
+  .gate form[hidden] { display: none; }
+  .rules ol { margin: 0; padding-left: 22px; color: var(--cream); font-size: 18px; line-height: 1.2; display: grid; gap: 8px; }
+  .rules ol b { color: var(--mint); font-weight: 400; }
+  .rules .tiers { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 6px; font-size: 17px; color: var(--pink-soft); }
+  .rules .tiers span:nth-child(even) { color: #fff; text-align: right; }
+  .rules .tiers .gold { color: var(--gold) !important; }
+  .rules .ex { border: 2px dashed rgba(79,209,217,.45); padding: 12px; display: grid; gap: 6px; font-size: 17px; line-height: 1.2; color: var(--cream); }
+  .rules .ex h3 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: 12px; letter-spacing: .16em; color: var(--mint); margin: 0; }
+  .rules .ex .pr { color: #fff; font-size: 19px; }
+  .rules .ex .ok { color: var(--mint); } .rules .ex .no { color: var(--pink); } .rules .ex .gd { color: var(--gold); }
+  .rules .ack { display: flex; gap: 10px; align-items: flex-start; color: #fff; font-size: 18px; line-height: 1.2; cursor: pointer; }
+  .rules .ack input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--pink); }
+  .gate .rules button:disabled { background: rgba(255,111,174,.25); color: rgba(255,244,230,.6); cursor: not-allowed; }
   .gate button { min-height: 52px; background: var(--pink); color: #fff; font-size: 15px; letter-spacing: .2em; }
   .gate button.gback { min-height: 40px; background: transparent; color: rgba(255,244,230,.7); border-color: rgba(255,244,230,.25); font-size: 11px; }
 
@@ -306,6 +321,36 @@
     <input type="text" id="gateName" maxlength="24" placeholder="your name" required>
     <button type="submit">LET'S GO ▶</button>
     <button type="button" class="gback" id="gateBack">◀ BACK TO START</button>
+  </form>
+  <form class="rules" id="rules" hidden autocomplete="off">
+    <h2>HOW TO PLAY</h2>
+    <ol>
+      <li>Each prompt has a secret list of right answers. <b>Type one answer</b> that's on the list.</li>
+      <li><b>Rarer answers send Juni farther</b> and score more:
+        <div class="tiers">
+          <span>Kibble · everyone says it</span><span>10</span>
+          <span>Tennis Ball</span><span>30</span>
+          <span>Pup Cup</span><span>60</span>
+          <span>Buried Bone</span><span>85</span>
+          <span class="gold">Golden Bone · One in a Junillion</span><span class="gold">100</span>
+        </div>
+      </li>
+      <li>You have <b>30 seconds</b> a prompt. Wrong guesses cost nothing, so <b>keep guessing</b> until one lands. If time runs out, you get 0.</li>
+      <li>Typos are OK. If you're close we'll ask <b>"Did you mean…?"</b>. Press Enter (or FETCH!) again to lock it in.</li>
+      <li>The <b>final question</b> is a 150-point bonus, and spelling counts.</li>
+      <li>Your score goes on the <b>leaderboard</b>, and the winner is announced at dinner.</li>
+    </ol>
+    <div class="ex">
+      <h3>EXAMPLE</h3>
+      <div class="pr">"Name a FRUIT"</div>
+      <div>You type <b>kiwi</b> → <span class="no">Not on the list. Keep guessing!</span></div>
+      <div>You type <b>bananna</b> → <span class="ok">Did you mean Banana?</span> Press Enter → <span class="ok">Kibble, 10 pts</span></div>
+      <div>If you'd typed <b>dragon fruit</b> instead → <span class="gd">Golden Bone, 100 pts!</span></div>
+      <div>Moral: the safe answer is easy, but the rare one wins.</div>
+    </div>
+    <label class="ack"><input type="checkbox" id="rulesAck"> I get it: one answer a prompt, and rarer is better.</label>
+    <button type="submit" id="rulesGo" disabled>I'M READY ▶</button>
+    <button type="button" class="gback" id="rulesBack">◀ CHANGE NAME</button>
   </form>
 </div>
 
@@ -1253,9 +1298,21 @@ $("gateForm").addEventListener("submit", e => {
   try { localStorage.setItem("juni-name", playerName); } catch (er) {}
   ensureAudio();
   if (phase() !== "live") { drawGate(); return; }
+  $("gateForm").hidden = true; $("rules").hidden = false; $("rules").scrollTop = 0;
+});
+$("rulesAck").addEventListener("change", e => { $("rulesGo").disabled = !e.target.checked; });
+$("rulesBack").addEventListener("click", () => {
+  $("rules").hidden = true; $("gateForm").hidden = false; $("gateName").focus();
+});
+$("rules").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!$("rulesAck").checked) return;
+  ensureAudio();
+  if (phase() !== "live") { $("rules").hidden = true; $("gateForm").hidden = false; drawGate(); return; }
   $("gate").hidden = true;
   const q = $("q"); q.classList.remove("enter"); void q.offsetWidth; q.classList.add("enter");
   startTimer();
+  if (!MOBILE) $("answer").focus();
 });
 (async () => {
   await Store.init();
