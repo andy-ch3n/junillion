@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>Juni's journey</title>
-<meta name="claude:search" content="Pixel-art points reveal for a wedding trivia game: a pixel dog made from real video frames gallops across a pixel sunset meadow, stops at a scoring tier and sits. Rarer answers send her farther, from Kibble 10 to a Golden Bone, One in a Junillion, 100. Retro game score screen.">
+<meta name="claude:search" content="Pixel-art points reveal for a wedding trivia game: a pixel dog made from real video frames gallops across a pixel sunset meadow, stops at a scoring tier and sits. Rarer answers send her farther, from Kibble 10 to a Junillion, One in a Junillion, 100. Retro game score screen.">
 <style>
   @font-face { font-family: "Silkscreen"; font-weight: 400; src: url("{{SILK400}}") format("woff2"); font-display: swap; }
   @font-face { font-family: "Silkscreen"; font-weight: 700; src: url("{{SILK700}}") format("woff2"); font-display: swap; }
@@ -332,7 +332,7 @@
           <span>Tennis Ball</span><span>30</span>
           <span>Pup Cup</span><span>60</span>
           <span>Buried Bone</span><span>85</span>
-          <span class="gold">Golden Bone</span><span class="gold">100</span>
+          <span class="gold">Junillion · One in a Junillion</span><span class="gold">100</span>
         </div>
       </li>
       <li><b>30 seconds</b> a prompt. Wrong guesses are free, so keep trying.</li>
@@ -344,7 +344,7 @@
       <h3>EXAMPLE · "NAME A FRUIT"</h3>
       <div><b>kiwi</b> → <span class="no">not on the list, try again</span></div>
       <div><b>banana</b> → <span class="ok">Kibble, 10</span></div>
-      <div><b>dragon fruit</b> → <span class="gd">Golden Bone, 100!</span></div>
+      <div><b>dragon fruit</b> → <span class="gd">Junillion, 100!</span></div>
     </div>
     <label class="ack"><input type="checkbox" id="rulesAck"> I get it: one answer a prompt, and rarer is better.</label>
     <button type="submit" id="rulesGo" disabled>I'M READY ▶</button>
@@ -507,7 +507,7 @@ const TIERS = [
   { pts: 30,  name: "TENNIS BALL", icon: "ball" },
   { pts: 60,  name: "PUP CUP",     icon: "cup" },
   { pts: 85,  name: "BURIED BONE", icon: "dig" },
-  { pts: 100, name: "GOLDEN BONE", icon: "gold", title: "ONE IN A JUNILLION" },
+  { pts: 100, name: "JUNILLION", icon: "gold", title: "ONE IN A JUNILLION" },
   { pts: 150, name: "TOP DOG", icon: "gold", title: "BONUS · SPELLED IT RIGHT" },   // 6: the final bonus question
 ];
 const MAX = 100;
@@ -881,7 +881,7 @@ async function play(tier, info = {}) {
 const EMOJI = ["⬛", "🟤", "🎾", "🍦", "🦴", "🏆", "💯"];
 const RANK_COLORS = { kibble: "#b07a43", ball: "#d8f04a", cup: "#ff8cc0", dig: "#f3e6d4", gold: "#ffd34d" };
 const RANK_LINES = { kibble: "Kibble. Still at the food bowl.", ball: "Tennis ball. Fetching with the pack.",
-  cup: "Pup cup. A treat-worthy run. Nice.", dig: "Buried bone. Dug up the deep cuts.", gold: "One in a Junillion. Golden bone. Absurd." };
+  cup: "Pup cup. A treat-worthy run. Nice.", dig: "Buried bone. Dug up the deep cuts.", gold: "Junillion. One in a Junillion. Absurd." };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // every answer for one question: tier chips, search, rarest first
 function catchPanel(qi) {
