@@ -47,11 +47,3 @@ for out, (src, subs) in pages.items():
     assert "{{" not in s, f"unfilled placeholder in {out}"
     (root / out).write_text(s, encoding="utf-8")
     print("wrote", out, len(s) // 1024, "KB")
-
-# New Year's Eve copy: same game and questions, NYE skin, written to nye/
-import importlib.util
-spec = importlib.util.spec_from_file_location("nye", root / "themes" / "nye.py"); nye = importlib.util.module_from_spec(spec); spec.loader.exec_module(nye)
-(root / "nye").mkdir(exist_ok=True)
-for out in pages:
-    (root / "nye" / out).write_text(nye.apply(out, (root / out).read_text(encoding="utf-8")), encoding="utf-8")
-    print("wrote nye/" + out)
