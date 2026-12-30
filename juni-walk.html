@@ -56,6 +56,11 @@
   @keyframes hop { 50% { transform: translate(-50%, calc(var(--s) * -3)) scale(1); } 0%, 100% { transform: translate(-50%, 0) scale(1); } }
 
   .fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  /* while Juni runs for points: spotlight on her, the meadow dims (tier labels, item and badge stay above) */
+  .spot { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+    background: radial-gradient(circle var(--sr, 90px) at var(--sx, 15%) var(--sy, 75%), transparent 0 55%, rgba(14,6,20,.62) 100%); }
+  body.running .spot { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .spot { transition: none; } }
   /* between prompts: a pixel band sweeps across, the scene resets behind it */
   .wipe { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translateX(-110%);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
@@ -123,6 +128,7 @@
     <canvas class="item" id="item" width="10" height="10"></canvas>
     <div class="front-grass" id="grass"></div>
   </div>
+  <div class="spot" id="spot" aria-hidden="true"></div>
   <div class="fx" id="fx"></div>
   <div class="wipe" id="wipe"><b></b><small>30 SECONDS · RARER ANSWERS GO FARTHER</small></div>
   <div class="badge" id="badge"></div>
@@ -722,6 +728,19 @@ function showItem(key) {
   placeItem();
   itemEl.classList.remove("show"); void itemEl.offsetWidth; itemEl.classList.add("show");
 }
+// keep the spotlight centred on Juni while she runs and sits
+const spot = document.getElementById("spot");
+(function followSpot() {
+  if (document.body.classList.contains("running")) {
+    const f = field.getBoundingClientRect(), j = juni.getBoundingClientRect();
+    if (j.width) {
+      spot.style.setProperty("--sx", (j.left + j.width / 2 - f.left) + "px");
+      spot.style.setProperty("--sy", (j.top + j.height * .55 - f.top) + "px");
+      spot.style.setProperty("--sr", Math.max(60, j.width * 1.25) + "px");
+    }
+  }
+  requestAnimationFrame(followSpot);
+})();
 function placeItem() {
   itemEl.style.left = Math.min(ART_W - 9, sitLeft(x) + SIT.w + 4) * S + "px";
   itemEl.style.top = (GROUND - 14) * S + "px";
