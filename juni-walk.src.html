@@ -220,6 +220,7 @@
   .gate h2 { font-family: "Silkscreen", monospace; font-weight: 700; font-size: 22px; letter-spacing: .06em; color: #fff; text-shadow: -2px 0 0 var(--pink), 2px 0 0 var(--mint); }
   .gate p { color: var(--pink-soft); font-size: 19px; line-height: 1.2; }
   .gate input { font-size: 22px; }
+  body.live #toStart, body.live #gateBack, body.live .tostart { display: none !important; }
   /* ---------- rules (after the name, before prompt 1) ---------- */
   .gate .rules { width: min(440px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; gap: 12px; }
   .gate form[hidden] { display: none; }
@@ -1151,9 +1152,8 @@ const Store = {
 let playerName = "", everyone = [], gameState = {}, submitted = false;
 let seenState = false;
 const HOSTING = location.hash === "#host";
-// no host needed to start: until the host ends the game, it's live ("lobby" is treated as live)
-// host controls are off for now: the game is always open, whatever the host state says
-const phase = () => "live";
+// host controls: guests wait in the lobby until the host taps START GAME; END GAME reveals the board
+const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : gameState.phase === "live" ? "live" : "lobby";
 try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
 
 async function submitResults() {
@@ -1276,6 +1276,7 @@ function drawHost() {
   if (!$("board").hidden) renderBoard();
 }
 function drawGate() {
+  document.body.classList.toggle("live", phase() === "live" && !HOSTING);   // no BACK TO START while the game is live
   const b = $("gateForm").querySelector("button");
   const waiting = phase() === "lobby";
   b.disabled = waiting;
