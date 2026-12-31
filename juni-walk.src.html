@@ -1129,6 +1129,7 @@ const FIREBASE = { apiKey: "AIzaSyDY0M9jbsCjsC_qRNBgTUfNwZy-T7EQ8jM", authDomain
 // host link: juni-walk.html#host=YOURSECRET  (the secret must match the Firestore rules)
 const HOST_KEY = (location.hash.match(/^#host=(.+)$/) || [])[1] ? decodeURIComponent(location.hash.slice(6)) : "";
 const Store = {
+  _docs: [], resetAt: 0, stale(d) { return this.fb && (!d || (d.at || 0) < this.resetAt); },
   mode: "local", db: null, user: null, myId: null, host: false,
   async init() {
     const use = window.claude?.use;
@@ -1149,7 +1150,7 @@ const Store = {
       if (window.firebase?.firestore) {
         firebase.initializeApp(FIREBASE);
         this.db = firebase.firestore();
-        this.mode = "db";
+        this.mode = "db"; this.fb = true;
         try { this.myId = localStorage.getItem("juni-id") || ("p" + Math.random().toString(36).slice(2, 10)); localStorage.setItem("juni-id", this.myId); }
         catch (e) { this.myId = "p" + Math.random().toString(36).slice(2, 10); }
         this.host = !!HOST_KEY;
@@ -1165,7 +1166,7 @@ const Store = {
     try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; }
   },
   async mine() {
-    if (this.mode === "db") { const snap = await this.db.doc("results/" + this.myId).get(); return snap.exists ? snap.data() : null; }
+    if (this.mode === "db") { const snap = await this.db.doc("results/" + this.myId).get(); const d = snap.exists ? snap.data() : null; return d && !this.stale(d) ? d : null; }
     return (this._local("juni-results") || {})[this.myId] || null;
   },
   async submit(rec) {
@@ -1174,7 +1175,12 @@ const Store = {
     dispatchEvent(new Event("juni-local"));
   },
   onResults(cb) {
-    if (this.mode === "db") return this.db.collection("results").onSnapshot(snap => cb(snap.docs.map(d => d.data())), () => {});
+    if (this.mode === "db") {
+      // Firebase can't delete, so a restart just hides scores saved before it
+      const run = () => cb(this._docs.filter(d => !this.stale(d)));
+      this._rerun = run;
+      return this.db.collection("results").onSnapshot(snap => { this._docs = snap.docs.map(d => d.data()); run(); }, () => {});
+    }
     const run = () => cb(Object.values(this._local("juni-results") || {}));
     run(); addEventListener("storage", run); addEventListener("juni-local", run);
   },
@@ -1182,7 +1188,7 @@ const Store = {
     if (this.mode === "db") {
       // live updates, plus a re-check every 4 s in case a phone misses the push (and never fall back to "lobby" on an error)
       const ref = this.db.doc("state/game"); let last = null;
-      const send = d => { const j = JSON.stringify(d); if (j !== last) { last = j; cb(d); } };
+      const send = d => { const j = JSON.stringify(d); if (j !== last) { last = j; this.resetAt = d.reset || 0; this._rerun?.(); cb(d); } };
       ref.onSnapshot(snap => send(snap.exists ? snap.data() : {}), () => {});
       setInterval(() => ref.get().then(snap => send(snap.exists ? snap.data() : {})).catch(() => {}), 4000);
       return;
@@ -1195,6 +1201,7 @@ const Store = {
     const all = this._local("juni-results") || {}; delete all[this.myId]; this._local("juni-results", all); dispatchEvent(new Event("juni-local"));
   },
   async clearResults(ids) {
+    if (this.fb) return;                       // hidden by the new reset time instead
     if (this.mode === "db") { for (const id of ids) await this.db.doc("results/" + id).delete(); return; }
     this._local("juni-results", {}); dispatchEvent(new Event("juni-local"));
   },
