@@ -287,6 +287,10 @@
   .hostp .hbtns button.alt { background: transparent; color: var(--gold); }
   .hostp .hbtns button[hidden] { display: none; }
   .hostp .hmsg { font-size: 17px; color: var(--pink-soft); min-height: 1em; }
+  .hadd { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; }
+  .hadd b { grid-column: 1 / -1; font-family: "Silkscreen", monospace; font-weight: 400; font-size: 11px; letter-spacing: .16em; color: var(--gold); }
+  .hadd input { font-size: 18px; min-height: 44px; }
+  .hadd button { min-height: 44px; background: var(--gold); color: var(--choc); }
   .hostp .finished { display: flex; flex-wrap: wrap; gap: 6px; }
   .hostp .finished span { font-size: 18px; padding: 2px 8px; background: rgba(24,12,20,.8); border: 1px solid rgba(79,209,217,.4); color: #fff; }
   body.hosting .board .podium, body.hosting .board section:not(.hostp) { display: none; }
@@ -349,7 +353,7 @@
     </ol>
     <div class="ex">
       <h3>EXAMPLE · "NAME A FRUIT"</h3>
-      <div><b>kiwi</b> → <span class="no">not on the list, try again</span></div>
+      <div><b>carrot</b> → <span class="no">not a fruit, try again</span></div>
       <div><b>banana</b> → <span class="ok">Kibble, 10</span></div>
       <div><b>dragon fruit</b> → <span class="gd">Junillion, 100!</span></div>
     </div>
@@ -370,6 +374,12 @@
         <button id="hostReset" class="alt">RESTART GAME ↺</button>
       </div>
       <p class="hmsg" id="hostMsg"></p>
+      <form class="hadd" id="hostAdd" autocomplete="off">
+        <b>ADD A GUEST'S SCORE</b>
+        <input type="text" id="addName" maxlength="24" placeholder="name" required>
+        <input type="number" id="addPts" min="0" max="2000" inputmode="numeric" placeholder="points" required>
+        <button type="submit">ADD ▶</button>
+      </form>
       <div class="finished" id="finished"></div>
     </section>
     <div class="podium" id="podium"></div>
@@ -1193,6 +1203,13 @@ async function submitResults() {
 function drawWait() {
   const w = $("sumWait"); if (w.classList.contains("err")) return;
   if (!submitted) { w.textContent = "SAVING YOUR RESULTS…"; return; }
+  if (Store.mode !== "db" && !HOSTING) {      // not signed in to Claude: scores can't reach the shared board
+    w.innerHTML = "";
+    const big = document.createElement("b"); big.style.cssText = "display:block;font-size:30px;margin:4px 0";
+    big.textContent = `${playerName || "Guest"} · ${game.total} PTS`;
+    w.append("📱 SHOW THIS SCREEN TO THE HOST", big, "SO THEY CAN ADD YOU TO THE LEADERBOARD");
+    $("sumBoard").hidden = true; return;
+  }
   const n = everyone.length;
   if ((phase() === "done")) { w.innerHTML = `TIME'S UP! <b>${n}</b> ${n === 1 ? "PLAYER" : "PLAYERS"} ON THE BOARD`; $("sumBoard").hidden = false; }
   else { w.innerHTML = `✓ RESULTS SUBMITTED<br><b>${n}</b> ${n === 1 ? "PLAYER HAS" : "PLAYERS HAVE"} FINISHED.<br>THE LEADERBOARD OPENS WHEN THE HOST ENDS THE GAME.`; $("sumBoard").hidden = true; }
@@ -1271,6 +1288,17 @@ const setPhase = async ph => {
   catch (e) { $("hostMsg").textContent = "Couldn't change the game: only the page's owner can run it."; }
 };
 $("hostStart").addEventListener("click", () => setPhase("live"));
+$("hostAdd").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("addName").value.trim().slice(0, 24), total = Math.max(0, Math.round(+$("addPts").value || 0));
+  if (!name) return;
+  const id = "host-" + Date.now();
+  try {
+    if (Store.mode !== "db") throw new Error("not connected");
+    await Store.db.doc("results/" + id).set({ id, name, total, at: Date.now(), results: [], byHost: true });
+    $("hostMsg").textContent = `Added ${name}: ${total} pts.`; $("addName").value = ""; $("addPts").value = ""; $("addName").focus();
+  } catch (er) { $("hostMsg").textContent = "Couldn't add: open this host link while signed in to Claude."; }
+});
 $("hostClose").addEventListener("click", () => setPhase("done"));
 let resetArmed = 0;
 $("hostReset").addEventListener("click", async () => {
