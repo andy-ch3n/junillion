@@ -1179,7 +1179,8 @@ let playerName = "", everyone = [], gameState = {}, submitted = false;
 let seenState = false;
 const HOSTING = location.hash === "#host";
 // host controls: guests wait in the lobby until the host taps START GAME; END GAME reveals the board
-const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : gameState.phase === "live" ? "live" : "lobby";
+// never block guests in the lobby (some phones can't hear the host); END GAME still reveals the board
+const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : "live";
 try { playerName = localStorage.getItem("juni-name") || ""; } catch (e) {}
 
 async function submitResults() {
