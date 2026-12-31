@@ -1129,7 +1129,7 @@ const FIREBASE = { apiKey: "AIzaSyDY0M9jbsCjsC_qRNBgTUfNwZy-T7EQ8jM", authDomain
 // host link: juni-walk.html#host=YOURSECRET  (the secret must match the Firestore rules)
 const HOST_KEY = (location.hash.match(/^#host=(.+)$/) || [])[1] ? decodeURIComponent(location.hash.slice(6)) : "";
 const Store = {
-  _docs: [], resetAt: 0, stale(d) { return this.fb && (!d || (d.at || 0) < this.resetAt); },
+  _docs: [], resetAt: 0, stale(d) { return this.fb && (!d || !Array.isArray(d.results) || (d.at || 0) < this.resetAt); },
   mode: "local", db: null, user: null, myId: null, host: false,
   async init() {
     const use = window.claude?.use;
