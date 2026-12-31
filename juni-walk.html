@@ -1332,6 +1332,7 @@ $("hostClose").addEventListener("click", () => setPhase("done"));
 let resetArmed = 0;
 $("hostReset").addEventListener("click", async () => {
   const b = $("hostReset");
+  if (phase() === "live") { $("hostMsg").textContent = "People may be mid-game: tap END GAME first, then you can restart."; return; }
   if (Date.now() - resetArmed > 4000) {                  // first tap arms it; second tap within 4 s wipes
     resetArmed = Date.now(); b.textContent = "TAP AGAIN: WIPES ALL SCORES";
     setTimeout(() => { if (Date.now() - resetArmed >= 4000) b.textContent = "RESTART GAME ↺"; }, 4100);
@@ -1352,7 +1353,7 @@ function drawHost() {
   $("phaseDot").className = ph;
   $("hostInfo").textContent = `${everyone.length} FINISHED`;
   $("hostStart").hidden = ph !== "lobby"; $("hostClose").hidden = ph !== "live";
-  $("hostReset").hidden = ph === "live" && !everyone.length;
+  $("hostReset").hidden = ph === "live";   // never restart while people are playing
   const fin = $("finished"); fin.innerHTML = "";
   ranked().forEach(r => { const t = document.createElement("span"); t.textContent = r.name; fin.appendChild(t); });
   document.body.classList.toggle("reveal", ph === "done");
