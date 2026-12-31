@@ -209,6 +209,7 @@
   .sum .act { display: grid; gap: 10px; }
   .sum .act button { min-height: 54px; font-size: 15px; letter-spacing: .2em; }
   #sumCopy { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 0 18px rgba(255,111,174,.45); }
+  .act button[hidden] { display: none !important; }
   .act .again { background: var(--mint); border-color: var(--mint); color: var(--choc); }
   .act .tostart { background: transparent; border-color: rgba(255,244,230,.3); color: rgba(255,244,230,.8); }
   #sumBoard { background: var(--gold); border-color: var(--gold); color: var(--choc); box-shadow: 0 0 18px rgba(255,211,77,.4); }
@@ -317,7 +318,7 @@
       <button id="sumCopy">COPY RESULT</button>
       <div class="wait" id="sumWait">SAVING YOUR RESULTS…</div>
       <button id="sumBoard" hidden>SEE LEADERBOARD ♛</button>
-      <button id="sumAgain" class="again">PLAY AGAIN ↺</button>
+      <button id="sumAgain" class="again" hidden>PLAY AGAIN ↺</button>
       <button class="tostart">◀ BACK TO START</button>
     </div>
   </div>
@@ -1290,7 +1291,7 @@ function renderBoard() {
   });
   $("boardNote").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "player" : "players"} · ${Store.mode === "db" ? "live results" : "results saved on this device"}` : "No results yet.";
   $("boardMine").hidden = !submitted || HOSTING;
-  $("boardAgain").hidden = HOSTING;
+  $("boardAgain").hidden = true;   // one run per guest
   document.querySelectorAll("#board .tostart").forEach(b => b.hidden = HOSTING);
 }
 $("sumBoard").addEventListener("click", showBoard);
