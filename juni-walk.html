@@ -1124,6 +1124,10 @@ if (window.visualViewport) {
 
 /* ---------- results storage: the artifact's shared db; falls back to this device when there is none ---------- */
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+const FIREBASE = { apiKey: "AIzaSyDY0M9jbsCjsC_qRNBgTUfNwZy-T7EQ8jM", authDomain: "junillion.firebaseapp.com", projectId: "junillion",
+  storageBucket: "junillion.firebasestorage.app", messagingSenderId: "26378737002", appId: "1:26378737002:web:63b4739c3ef2f1122c4113" };
+// host link: juni-walk.html#host=YOURSECRET  (the secret must match the Firestore rules)
+const HOST_KEY = (location.hash.match(/^#host=(.+)$/) || [])[1] ? decodeURIComponent(location.hash.slice(6)) : "";
 const Store = {
   mode: "local", db: null, user: null, myId: null, host: false,
   async init() {
@@ -1137,6 +1141,21 @@ const Store = {
         return;
       }
     }
+    // outside Claude (GitHub Pages): shared scores through Firebase, works for everyone, no sign-in
+    try {
+      const load = src => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+      await withTimeout(load(V + "firebase-app-compat.js").then(() => load(V + "firebase-firestore-compat.js")), 12000);
+      if (window.firebase?.firestore) {
+        firebase.initializeApp(FIREBASE);
+        this.db = firebase.firestore();
+        this.mode = "db";
+        try { this.myId = localStorage.getItem("juni-id") || ("p" + Math.random().toString(36).slice(2, 10)); localStorage.setItem("juni-id", this.myId); }
+        catch (e) { this.myId = "p" + Math.random().toString(36).slice(2, 10); }
+        this.host = !!HOST_KEY;
+        return;
+      }
+    } catch (e) {}
     this.mode = "local";
     try { this.myId = localStorage.getItem("juni-id") || ("p" + Math.random().toString(36).slice(2, 10)); localStorage.setItem("juni-id", this.myId); }
     catch (e) { this.myId = "p" + Math.random().toString(36).slice(2, 10); }
@@ -1180,14 +1199,14 @@ const Store = {
     this._local("juni-results", {}); dispatchEvent(new Event("juni-local"));
   },
   async setState(st) {
-    if (this.mode === "db") return this.db.doc("state/game").set(st);
+    if (this.mode === "db") return this.db.doc("state/game").set(HOST_KEY ? { ...st, hostKey: HOST_KEY } : st);
     this._local("juni-state", st); dispatchEvent(new Event("juni-local"));
   },
 };
 
 let playerName = "", everyone = [], gameState = {}, submitted = false;
 let seenState = false;
-const HOSTING = location.hash === "#host";
+const HOSTING = location.hash === "#host" || location.hash.startsWith("#host=");
 // host controls: guests wait in the lobby until the host taps START GAME; END GAME reveals the board
 // never block guests in the lobby (some phones can't hear the host); END GAME still reveals the board
 const phase = () => (gameState.phase === "done" || gameState.closed) ? "done" : "live";

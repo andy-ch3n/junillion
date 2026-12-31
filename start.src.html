@@ -331,7 +331,7 @@ beginBtn.addEventListener("click", e => {
 });
 
 /* ---------- host link: …#host opens the host dashboard ---------- */
-if (location.hash === "#host") location.replace("juni-walk.html#host");
+if (location.hash.startsWith("#host")) location.replace("juni-walk.html" + location.hash);
 
 addEventListener("resize", () => { clearTimeout(window.__r); window.__r = setTimeout(layout, 120); });
 layout();
