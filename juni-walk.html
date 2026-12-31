@@ -1208,7 +1208,9 @@ function drawWait() {
     const big = document.createElement("b"); big.style.cssText = "display:block;font-size:30px;margin:4px 0";
     big.textContent = `${playerName || "Guest"} · ${game.total} PTS`;
     w.append("📱 SHOW THIS SCREEN TO THE HOST", big, "SO THEY CAN ADD YOU TO THE LEADERBOARD");
-    $("sumBoard").hidden = true; return;
+    $("sumBoard").hidden = true;
+    $("sumDone").textContent = `${playerName || "GUEST"}: SHOW THE HOST`;   // top of the card, no scrolling needed
+    return;
   }
   const n = everyone.length;
   if ((phase() === "done")) { w.innerHTML = `TIME'S UP! <b>${n}</b> ${n === 1 ? "PLAYER" : "PLAYERS"} ON THE BOARD`; $("sumBoard").hidden = false; }
