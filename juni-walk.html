@@ -1206,6 +1206,7 @@ const Store = {
     this._local("juni-results", {}); dispatchEvent(new Event("juni-local"));
   },
   async setState(st) {
+    if (this.fb && !st.reset && gameState.reset) st = { ...st, reset: gameState.reset };   // keep the restart time when starting/ending
     if (this.mode === "db") return this.db.doc("state/game").set(HOST_KEY ? { ...st, hostKey: HOST_KEY } : st);
     this._local("juni-state", st); dispatchEvent(new Event("juni-local"));
   },
@@ -1403,7 +1404,8 @@ $("rules").addEventListener("submit", e => {
     const prevReset = gameState.reset, first = !seenState; seenState = true;
     const wasClosed = phase() === "done"; gameState = st || {};
     // host hit RESTART GAME: guests go back to the starting screen
-    if (!HOSTING && !first && st && st.reset && st.reset !== prevReset) { location.href = location.protocol === "file:" ? "start.html" : "index.html"; return; }
+    // never pull someone out mid-game: only players still on the name/rules screen get sent back
+    if (!HOSTING && !first && st && st.reset && prevReset && st.reset !== prevReset && !$("gate").hidden) { location.href = location.protocol === "file:" ? "start.html" : "index.html"; return; }
     drawGate();
     drawWait(); drawHost();
     // when the host calls time, finished players are taken to the board
