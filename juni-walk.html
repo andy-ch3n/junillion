@@ -1150,7 +1150,14 @@ const Store = {
     run(); addEventListener("storage", run); addEventListener("juni-local", run);
   },
   onState(cb) {
-    if (this.mode === "db") return this.db.doc("state/game").onSnapshot(snap => cb(snap.exists ? snap.data() : {}), () => cb({}));
+    if (this.mode === "db") {
+      // live updates, plus a re-check every 4 s in case a phone misses the push (and never fall back to "lobby" on an error)
+      const ref = this.db.doc("state/game"); let last = null;
+      const send = d => { const j = JSON.stringify(d); if (j !== last) { last = j; cb(d); } };
+      ref.onSnapshot(snap => send(snap.exists ? snap.data() : {}), () => {});
+      setInterval(() => ref.get().then(snap => send(snap.exists ? snap.data() : {})).catch(() => {}), 4000);
+      return;
+    }
     const run = () => cb(this._local("juni-state") || {});
     run(); addEventListener("storage", run); addEventListener("juni-local", run);
   },
